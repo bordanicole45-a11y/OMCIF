@@ -1,15 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  LogOut,
-  Plus,
-  TrendingUp,
-  Wallet,
-  PieChart,
-  Layers,
-  ChevronDown,
-  ChevronUp,
-  X,
-} from 'lucide-react';
+import { LogOut, Plus, ChevronDown, ChevronUp, X } from 'lucide-react';
 import LoginView from './components/LoginView.jsx';
 import PortfolioCharts from './components/PortfolioCharts.jsx';
 import GovernanceView from './components/GovernanceView.jsx';
@@ -145,118 +135,108 @@ export default function App() {
   const { summary } = member;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      {/* Header */}
-      <header className="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-20">
-        <div className="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-              <Layers className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-sm font-bold text-white tracking-tight">
-                OMCIF Member Portal
-              </div>
-              <div className="text-xs text-slate-400">
-                {member.fullName} · <span className="text-emerald-400">{member.role}</span>
-              </div>
-            </div>
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      {/* Minimal Top Bar */}
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-6">
+            <span className="text-sm font-bold tracking-wider text-slate-900 uppercase">
+              OMCIF
+            </span>
+            <nav className="flex items-center gap-1">
+              <button
+                onClick={() => setActiveTab('portfolio')}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                  activeTab === 'portfolio'
+                    ? 'bg-slate-100 text-slate-900'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                Portfolio
+              </button>
+              <button
+                onClick={() => setActiveTab('governance')}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                  activeTab === 'governance'
+                    ? 'bg-slate-100 text-slate-900'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                Governance
+              </button>
+            </nav>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setActiveTab('portfolio')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                activeTab === 'portfolio'
-                  ? 'bg-emerald-500 text-slate-950'
-                  : 'text-slate-300 hover:bg-slate-800'
-              }`}
-            >
-              Portfolio
-            </button>
-            <button
-              onClick={() => setActiveTab('governance')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                activeTab === 'governance'
-                  ? 'bg-emerald-500 text-slate-950'
-                  : 'text-slate-300 hover:bg-slate-800'
-              }`}
-            >
-              Governance &amp; Disclosures
-            </button>
+          <div className="flex items-center gap-4">
+            <div className="hidden sm:block text-right">
+              <div className="text-xs font-medium text-slate-900">{member.fullName}</div>
+              <div className="text-[11px] text-slate-500">{member.role}</div>
+            </div>
             <button
               onClick={handleLogout}
-              className="ml-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200"
             >
               <LogOut className="w-3.5 h-3.5" />
-              Sign Out
+              Sign out
             </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
         {activeTab === 'governance' ? (
           <GovernanceView />
         ) : (
           <>
-            {/* KPI Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-                <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-                  <span>Total Portfolio Value</span>
-                  <Wallet className="w-4 h-4 text-emerald-400" />
-                </div>
-                <div className="text-2xl font-bold text-white">
-                  ${summary.totalValue.toLocaleString()}
-                </div>
-                <div className="text-xs text-slate-400 mt-1">
-                  Cost Basis: ${summary.totalCostBasis.toLocaleString()}
-                </div>
-              </div>
-
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-                <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-                  <span>Capital Growth</span>
-                  <TrendingUp className="w-4 h-4 text-emerald-400" />
-                </div>
-                <div
-                  className={`text-2xl font-bold ${
-                    summary.capitalGrowth >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                  }`}
-                >
-                  {summary.capitalGrowth >= 0 ? '+' : ''}$
-                  {summary.capitalGrowth.toLocaleString()}
-                </div>
-                <div className="text-xs text-slate-400 mt-1">
-                  {summary.capitalGrowthPct >= 0 ? '+' : ''}
-                  {summary.capitalGrowthPct}% net member return
+            {/* Summary Header */}
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  Total Portfolio Value
+                </p>
+                <div className="flex items-baseline gap-3 mt-1">
+                  <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
+                    ${summary.totalValue.toLocaleString()}
+                  </h1>
+                  <span
+                    className={`text-xs font-medium ${
+                      summary.capitalGrowth >= 0 ? 'text-emerald-700' : 'text-rose-600'
+                    }`}
+                  >
+                    {summary.capitalGrowth >= 0 ? '+' : ''}$
+                    {summary.capitalGrowth.toLocaleString()} ({summary.capitalGrowthPct}%)
+                  </span>
                 </div>
               </div>
 
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-                <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-                  <span>Distributions YTD</span>
-                  <PieChart className="w-4 h-4 text-sky-400" />
+              <button
+                onClick={() => setShowAddModal(true)}
+                className="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white font-medium px-4 py-2 rounded-lg text-xs transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                New Investment
+              </button>
+            </div>
+
+            {/* Simple 3-column metrics */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="bg-white border border-slate-200 rounded-xl p-4">
+                <div className="text-xs text-slate-500">Cost Basis</div>
+                <div className="text-lg font-semibold text-slate-900 mt-1">
+                  ${summary.totalCostBasis.toLocaleString()}
                 </div>
-                <div className="text-2xl font-bold text-white">
+              </div>
+              <div className="bg-white border border-slate-200 rounded-xl p-4">
+                <div className="text-xs text-slate-500">Distributions YTD</div>
+                <div className="text-lg font-semibold text-slate-900 mt-1">
                   ${summary.distributionsYTD.toLocaleString()}
                 </div>
-                <div className="text-xs text-slate-400 mt-1">Portfolio income &amp; payouts</div>
               </div>
-
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
-                <div>
-                  <div className="text-xs text-slate-400 mb-1">Risk Profile</div>
-                  <div className="text-sm font-semibold text-white">{member.riskProfile}</div>
+              <div className="bg-white border border-slate-200 rounded-xl p-4">
+                <div className="text-xs text-slate-500">Risk Profile</div>
+                <div className="text-lg font-semibold text-slate-900 mt-1">
+                  {member.riskProfile}
                 </div>
-                <button
-                  onClick={() => setShowAddModal(true)}
-                  className="mt-3 w-full flex items-center justify-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold py-2 rounded-lg text-xs transition-colors"
-                >
-                  <Plus className="w-4 h-4" />
-                  New Investment
-                </button>
               </div>
             </div>
 
@@ -266,20 +246,15 @@ export default function App() {
               allocation={summary.allocation}
             />
 
-            {/* Detailed Investments Table */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-semibold text-white">
-                    Detailed Portfolio Investments ({member.investments.length})
-                  </h3>
-                  <p className="text-xs text-slate-400">
-                    Click any row to inspect sleeve details, liquidity, and portfolio income
-                  </p>
-                </div>
+            {/* Holdings List */}
+            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-200">
+                <h3 className="text-sm font-semibold text-slate-900">
+                  Holdings ({member.investments.length})
+                </h3>
               </div>
 
-              <div className="divide-y divide-slate-800">
+              <div className="divide-y divide-slate-200">
                 {member.investments.map((inv) => {
                   const gain = inv.currentValue - inv.costBasis;
                   const gainPct =
@@ -287,31 +262,31 @@ export default function App() {
                   const isExpanded = expandedId === inv.id;
 
                   return (
-                    <div key={inv.id} className="hover:bg-slate-800/40 transition-colors">
+                    <div key={inv.id} className="hover:bg-slate-50/80 transition-colors">
                       <div
                         onClick={() => setExpandedId(isExpanded ? null : inv.id)}
-                        className="px-5 py-4 flex flex-wrap items-center justify-between gap-4 cursor-pointer"
+                        className="px-6 py-4 flex flex-wrap items-center justify-between gap-4 cursor-pointer"
                       >
                         <div className="min-w-[220px]">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-white">{inv.name}</span>
-                            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                            <span className="text-sm font-medium text-slate-900">{inv.name}</span>
+                            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
                               {inv.ticker}
                             </span>
                           </div>
-                          <div className="text-xs text-slate-400 mt-0.5">
-                            {inv.sector} · {inv.tier || 'Tier 1'} · Liquidity: {inv.liquidity}
+                          <div className="text-xs text-slate-500 mt-0.5">
+                            {inv.sector} · {inv.tier || 'Tier 1'} · {inv.liquidity}
                           </div>
                         </div>
 
                         <div className="flex items-center gap-6">
                           <div className="text-right">
-                            <div className="text-sm font-semibold text-white">
+                            <div className="text-sm font-semibold text-slate-900">
                               ${inv.currentValue.toLocaleString()}
                             </div>
                             <div
                               className={`text-xs ${
-                                gain >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                                gain >= 0 ? 'text-emerald-700' : 'text-rose-600'
                               }`}
                             >
                               {gain >= 0 ? '+' : ''}${gain.toLocaleString()} ({gainPct}%)
@@ -324,7 +299,7 @@ export default function App() {
                               e.stopPropagation();
                               setContributeTarget(inv);
                             }}
-                            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-emerald-400 border border-slate-700"
+                            className="px-3 py-1.5 rounded-md bg-white hover:bg-slate-100 text-xs font-medium text-slate-700 border border-slate-200"
                           >
                             + Contribute
                           </button>
@@ -338,14 +313,14 @@ export default function App() {
                       </div>
 
                       {isExpanded && (
-                        <div className="px-5 pb-4 pt-1 bg-slate-950/50 border-t border-slate-800/60 text-xs text-slate-300 grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="px-6 pb-4 pt-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-600 grid grid-cols-1 md:grid-cols-3 gap-4">
                           <div className="md:col-span-2">
-                            <span className="text-slate-400 block mb-1">Investment Thesis</span>
+                            <span className="text-slate-400 block mb-1">Details</span>
                             {inv.details}
                           </div>
                           <div className="space-y-1">
                             <div>
-                              <span className="text-slate-400">Units Held:</span> {inv.units}
+                              <span className="text-slate-400">Units:</span> {inv.units}
                             </div>
                             <div>
                               <span className="text-slate-400">Cost Basis:</span> $
@@ -369,41 +344,41 @@ export default function App() {
 
       {/* New Investment Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <form
             onSubmit={handleAddInvestment}
-            className="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md space-y-4"
+            className="bg-white border border-slate-200 rounded-xl p-6 w-full max-w-md shadow-xl space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-white">Add New Investment</h3>
+              <h3 className="text-base font-semibold text-slate-900">New Investment</h3>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-slate-400 hover:text-slate-700"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Investment Name</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Name</label>
               <input
                 type="text"
                 required
                 value={newInv.name}
                 onChange={(e) => setNewInv({ ...newInv, name: e.target.value })}
                 placeholder="e.g. West Coast Clean Energy Note"
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white"
+                className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Sector</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Sector</label>
                 <select
                   value={newInv.sector}
                   onChange={(e) => setNewInv({ ...newInv, sector: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
                 >
                   {SECTORS.map((s) => (
                     <option key={s} value={s}>
@@ -413,7 +388,7 @@ export default function App() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Amount ($)</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Amount ($)</label>
                 <input
                   type="number"
                   min="100"
@@ -421,17 +396,19 @@ export default function App() {
                   value={newInv.amount}
                   onChange={(e) => setNewInv({ ...newInv, amount: e.target.value })}
                   placeholder="2500"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Investment Tier</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Investment Tier
+              </label>
               <select
                 value={newInv.tier}
                 onChange={(e) => setNewInv({ ...newInv, tier: e.target.value })}
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white"
+                className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
               >
                 {TIERS.map((t) => (
                   <option key={t} value={t}>
@@ -442,20 +419,20 @@ export default function App() {
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Details / Notes</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Notes</label>
               <textarea
                 rows="2"
                 value={newInv.details}
                 onChange={(e) => setNewInv({ ...newInv, details: e.target.value })}
-                placeholder="Brief description of this allocation..."
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white"
+                placeholder="Brief description..."
+                className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold py-2.5 rounded-lg text-sm"
+              className="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 rounded-lg text-sm"
             >
               {submitting ? 'Allocating...' : 'Confirm Allocation'}
             </button>
@@ -463,28 +440,28 @@ export default function App() {
         </div>
       )}
 
-      {/* Contribute to Existing Investment Modal */}
+      {/* Contribute Modal */}
       {contributeTarget && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <form
             onSubmit={handleContribute}
-            className="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-sm space-y-4"
+            className="bg-white border border-slate-200 rounded-xl p-6 w-full max-w-sm shadow-xl space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-white">Add Contribution</h3>
+              <h3 className="text-base font-semibold text-slate-900">Add Contribution</h3>
               <button
                 type="button"
                 onClick={() => setContributeTarget(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-slate-400 hover:text-slate-700"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <p className="text-xs text-slate-400">
-              Adding capital to <strong className="text-white">{contributeTarget.name}</strong>
+            <p className="text-xs text-slate-500">
+              Adding capital to <strong className="text-slate-900">{contributeTarget.name}</strong>
             </p>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Contribution Amount ($)</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Amount ($)</label>
               <input
                 type="number"
                 min="50"
@@ -492,13 +469,13 @@ export default function App() {
                 value={contributeAmount}
                 onChange={(e) => setContributeAmount(e.target.value)}
                 placeholder="1000"
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white"
+                className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
               />
             </div>
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold py-2.5 rounded-lg text-sm"
+              className="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 rounded-lg text-sm"
             >
               {submitting ? 'Updating...' : 'Add Contribution'}
             </button>
