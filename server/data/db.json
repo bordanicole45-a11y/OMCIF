@@ -1,0 +1,287 @@
+{
+  "members": [
+    {
+      "id": "MEM-0001",
+      "username": "admin",
+      "password": "admin",
+      "fullName": "Admin Member",
+      "role": "Committee Chair",
+      "joinedDate": "2026-01-01",
+      "riskProfile": "Multi-Sector Balanced",
+      "totalContributed": 50000,
+      "distributionsYTD": 2450,
+      "performanceHistory": [
+        { "month": "Jul", "value": 49500 },
+        { "month": "Aug", "value": 50800 },
+        { "month": "Sep", "value": 51200 },
+        { "month": "Oct", "value": 52900 },
+        { "month": "Nov", "value": 54100 },
+        { "month": "Dec", "value": 55600 }
+      ],
+      "investments": [
+        {
+          "id": "INV-001",
+          "name": "NextEra Energy (NEE)",
+          "sector": "Energy & Power",
+          "tier": "Tier 1 - Liquid Public Holdings",
+          "ticker": "NEE",
+          "units": 150,
+          "costBasis": 15000,
+          "currentValue": 16800,
+          "portfolioIncome": 620,
+          "liquidity": "T+2 Daily",
+          "status": "Active",
+          "details": "Regulated utility plus renewable generation; rates, capital needs, and project execution."
+        },
+        {
+          "id": "INV-002",
+          "name": "American Water Works (AWK)",
+          "sector": "Water",
+          "tier": "Tier 1 - Liquid Public Holdings",
+          "ticker": "AWK",
+          "units": 85,
+          "costBasis": 12000,
+          "currentValue": 13100,
+          "portfolioIncome": 480,
+          "liquidity": "T+2 Daily",
+          "status": "Active",
+          "details": "Regulated water and wastewater utility; rate cases, capital plans, and water quality."
+        },
+        {
+          "id": "INV-003",
+          "name": "Prologis Industrial REIT (PLD)",
+          "sector": "Real Estate",
+          "tier": "Tier 1 - Liquid Public Holdings",
+          "ticker": "PLD",
+          "units": 90,
+          "costBasis": 13000,
+          "currentValue": 14500,
+          "portfolioIncome": 790,
+          "liquidity": "T+2 Daily",
+          "status": "Active",
+          "details": "Industrial and logistics property; rent growth, development pipeline, and tenant demand."
+        },
+        {
+          "id": "INV-004",
+          "name": "Row-Crop Farmland Fund",
+          "sector": "Agriculture",
+          "tier": "Tier 3 - Private Funds & Co-Investments",
+          "ticker": "OMIF-AG",
+          "units": 50,
+          "costBasis": 10000,
+          "currentValue": 11200,
+          "portfolioIncome": 560,
+          "liquidity": "Quarterly Window",
+          "status": "Active",
+          "details": "Diversified row-crop farmland leased to established operators."
+        }
+      ]
+    },
+    {
+      "id": "MEM-1001",
+      "username": "amara.okafor",
+      "password": "omcif2026!",
+      "fullName": "Amara Okafor",
+      "role": "Founding Member",
+      "joinedDate": "2024-03-15",
+      "riskProfile": "Balanced Growth",
+      "totalContributed": 45000,
+      "distributionsYTD": 2180,
+      "performanceHistory": [
+        { "month": "Jul", "value": 44200 },
+        { "month": "Aug", "value": 45100 },
+        { "month": "Sep", "value": 44800 },
+        { "month": "Oct", "value": 46900 },
+        { "month": "Nov", "value": 48450 },
+        { "month": "Dec", "value": 49820 }
+      ],
+      "investments": [
+        {
+          "id": "INV-101",
+          "name": "Global Equity Index Sleeve",
+          "sector": "Public Stocks",
+          "ticker": "OMIF-EQ",
+          "units": 120,
+          "costBasis": 15000,
+          "currentValue": 17200,
+          "portfolioIncome": 420,
+          "liquidity": "T+2 Daily",
+          "status": "Active",
+          "details": "Diversified large-cap and mid-cap public equities across North America, Europe, and emerging markets."
+        },
+        {
+          "id": "INV-102",
+          "name": "Sovereign & Investment-Grade Bond Pool",
+          "sector": "Bonds",
+          "ticker": "OMIF-FI",
+          "units": 95,
+          "costBasis": 10000,
+          "currentValue": 10450,
+          "portfolioIncome": 510,
+          "liquidity": "T+2 Daily",
+          "status": "Active",
+          "details": "Short-to-medium duration treasury and high-grade corporate fixed income for capital preservation."
+        },
+        {
+          "id": "INV-103",
+          "name": "Sunbelt Logistics & Commercial REIT",
+          "sector": "Real Estate",
+          "ticker": "OMIF-RE",
+          "units": 60,
+          "costBasis": 12000,
+          "currentValue": 13400,
+          "portfolioIncome": 780,
+          "liquidity": "Quarterly Window",
+          "status": "Active",
+          "details": "Income-producing industrial warehouses and last-mile distribution centers."
+        },
+        {
+          "id": "INV-104",
+          "name": "GreenValley Sustainable Agri-Coop",
+          "sector": "Agriculture",
+          "ticker": "OMIF-AG",
+          "units": 40,
+          "costBasis": 8000,
+          "currentValue": 8770,
+          "portfolioIncome": 470,
+          "liquidity": "Semi-Annual",
+          "status": "Active",
+          "details": "Irrigated grain storage, cold-chain logistics, and regenerative farmland leases."
+        }
+      ]
+    },
+    {
+      "id": "MEM-1002",
+      "username": "david.chen",
+      "password": "omcif2026!",
+      "fullName": "David Chen",
+      "role": "Committee Member",
+      "joinedDate": "2023-11-01",
+      "riskProfile": "Growth & Infrastructure",
+      "totalContributed": 82000,
+      "distributionsYTD": 4120,
+      "performanceHistory": [
+        { "month": "Jul", "value": 81500 },
+        { "month": "Aug", "value": 83200 },
+        { "month": "Sep", "value": 85100 },
+        { "month": "Oct", "value": 87400 },
+        { "month": "Nov", "value": 89900 },
+        { "month": "Dec", "value": 92650 }
+      ],
+      "investments": [
+        {
+          "id": "INV-201",
+          "name": "CleanGrid Solar & Storage Infrastructure",
+          "sector": "Infrastructure",
+          "ticker": "OMIF-IN",
+          "units": 150,
+          "costBasis": 30000,
+          "currentValue": 34800,
+          "portfolioIncome": 1650,
+          "liquidity": "Annual Window",
+          "status": "Active",
+          "details": "Utility-scale solar microgrids and battery storage assets under long-term power purchase agreements."
+        },
+        {
+          "id": "INV-202",
+          "name": "Global Equity Index Sleeve",
+          "sector": "Public Stocks",
+          "ticker": "OMIF-EQ",
+          "units": 180,
+          "costBasis": 24000,
+          "currentValue": 27950,
+          "portfolioIncome": 690,
+          "liquidity": "T+2 Daily",
+          "status": "Active",
+          "details": "Diversified large-cap and mid-cap public equities across North America, Europe, and emerging markets."
+        },
+        {
+          "id": "INV-203",
+          "name": "Series B FinTech & Supply Chain Note",
+          "sector": "Private Opportunities",
+          "ticker": "OMIF-PV",
+          "units": 50,
+          "costBasis": 18000,
+          "currentValue": 19600,
+          "portfolioIncome": 1200,
+          "liquidity": "3-Year Lockup",
+          "status": "Active",
+          "details": "Private credit and equity co-investment in B2B trade finance infrastructure."
+        },
+        {
+          "id": "INV-204",
+          "name": "Sovereign & Investment-Grade Bond Pool",
+          "sector": "Bonds",
+          "ticker": "OMIF-FI",
+          "units": 90,
+          "costBasis": 10000,
+          "currentValue": 10300,
+          "portfolioIncome": 580,
+          "liquidity": "T+2 Daily",
+          "status": "Active",
+          "details": "Short-to-medium duration treasury and high-grade corporate fixed income."
+        }
+      ]
+    },
+    {
+      "id": "MEM-1003",
+      "username": "sofia.martinez",
+      "password": "omcif2026!",
+      "fullName": "Sofia Martinez",
+      "role": "Member",
+      "joinedDate": "2025-02-10",
+      "riskProfile": "Income & Preservation",
+      "totalContributed": 28000,
+      "distributionsYTD": 1490,
+      "performanceHistory": [
+        { "month": "Jul", "value": 27900 },
+        { "month": "Aug", "value": 28150 },
+        { "month": "Sep", "value": 28400 },
+        { "month": "Oct", "value": 28750 },
+        { "month": "Nov", "value": 29100 },
+        { "month": "Dec", "value": 29540 }
+      ],
+      "investments": [
+        {
+          "id": "INV-301",
+          "name": "Sovereign & Investment-Grade Bond Pool",
+          "sector": "Bonds",
+          "ticker": "OMIF-FI",
+          "units": 140,
+          "costBasis": 15000,
+          "currentValue": 15640,
+          "portfolioIncome": 820,
+          "liquidity": "T+2 Daily",
+          "status": "Active",
+          "details": "Core fixed-income sleeve prioritizing capital stability and regular portfolio income."
+        },
+        {
+          "id": "INV-302",
+          "name": "Sunbelt Logistics & Commercial REIT",
+          "sector": "Real Estate",
+          "ticker": "OMIF-RE",
+          "units": 45,
+          "costBasis": 8000,
+          "currentValue": 8650,
+          "portfolioIncome": 490,
+          "liquidity": "Quarterly Window",
+          "status": "Active",
+          "details": "Income-producing industrial warehouses and last-mile distribution centers."
+        },
+        {
+          "id": "INV-303",
+          "name": "Global Equity Index Sleeve",
+          "sector": "Public Stocks",
+          "ticker": "OMIF-EQ",
+          "units": 35,
+          "costBasis": 5000,
+          "currentValue": 5250,
+          "portfolioIncome": 180,
+          "liquidity": "T+2 Daily",
+          "status": "Active",
+          "details": "Broad-market equity exposure for long-term inflation protection."
+        }
+      ]
+    }
+  ]
+}
