@@ -370,6 +370,7 @@ export default function LoginView({ onLogin }) {
               </div>
             </div>
           </div>
+        </div>
       </div>
     </div>
   );
