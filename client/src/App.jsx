@@ -191,8 +191,9 @@ export default function App() {
         ) : (
           <>
             {/* Summary Header */}
-            <div className="glass-surface-strong rounded-3xl p-6 sm:p-8 flex flex-wrap items-end justify-between gap-6">
-              <div>
+            <div className="glass-surface-strong relative overflow-hidden rounded-3xl p-6 sm:p-8 flex flex-wrap items-end justify-between gap-8">
+              <div className="absolute -right-16 -top-24 h-64 w-64 rounded-full bg-emerald-300/20 blur-3xl pointer-events-none" />
+              <div className="relative">
                 <p className="text-[11px] font-bold text-emerald-700 uppercase tracking-[0.18em]">
                   Member portfolio overview
                 </p>
@@ -212,32 +213,39 @@ export default function App() {
                 </div>
               </div>
 
-              <button
-                onClick={() => setShowAddModal(true)}
-                className="flex items-center gap-1.5 bg-slate-950 hover:bg-emerald-700 text-white font-semibold px-5 py-3 rounded-xl text-xs transition-all shadow-lg shadow-slate-900/15"
-              >
-                <Plus className="w-4 h-4" />
-                New Investment
-              </button>
+              <div className="relative flex items-end gap-5">
+                <div className="hidden sm:block text-right">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Portfolio health</p>
+                  <p className="mt-1 text-sm font-semibold text-emerald-700">Diversified &amp; active</p>
+                  <p className="text-[11px] text-slate-400 mt-1">Updated today</p>
+                </div>
+                <button
+                  onClick={() => setShowAddModal(true)}
+                  className="flex items-center gap-1.5 bg-slate-950 hover:bg-emerald-700 text-white font-semibold px-5 py-3 rounded-xl text-xs transition-all shadow-lg shadow-slate-900/15"
+                >
+                  <Plus className="w-4 h-4" />
+                  New Investment
+                </button>
+              </div>
             </div>
 
             {/* Simple 3-column metrics */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="glass-surface rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Cost Basis</div>
-                <div className="text-lg font-semibold text-slate-900 mt-1">
+                <div className="text-2xl font-semibold tracking-tight text-slate-950 mt-2">
                   ${summary.totalCostBasis.toLocaleString()}
                 </div>
               </div>
               <div className="glass-surface rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Distributions YTD</div>
-                <div className="text-lg font-semibold text-slate-900 mt-1">
+                <div className="text-2xl font-semibold tracking-tight text-slate-950 mt-2">
                   ${summary.distributionsYTD.toLocaleString()}
                 </div>
               </div>
               <div className="glass-surface rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Risk Profile</div>
-                <div className="text-lg font-semibold text-slate-900 mt-1">
+                <div className="text-base font-semibold text-slate-950 mt-2 leading-6">
                   {member.riskProfile}
                 </div>
               </div>
@@ -251,11 +259,14 @@ export default function App() {
 
             {/* Holdings List */}
             <div className="glass-surface-strong rounded-2xl overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-200">
-                <h3 className="text-sm font-semibold text-slate-900">
+              <div className="px-6 py-5 border-b border-white/70 flex items-center justify-between gap-4">
+                <div>
+                <h3 className="text-base font-semibold text-slate-950">
                   Holdings ({member.investments.length})
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">Your diversified allocation across OMCIF investment sleeves</p>
+                </div>
+                <span className="hidden sm:inline-flex rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Live portfolio</span>
               </div>
 
               <div className="divide-y divide-slate-200">
