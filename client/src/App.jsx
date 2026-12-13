@@ -183,19 +183,20 @@ export default function App() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
         {activeTab === 'governance' ? (
           <GovernanceView />
         ) : (
           <>
             {/* Summary Header */}
-            <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="glass-surface-strong rounded-3xl p-6 sm:p-8 flex flex-wrap items-end justify-between gap-6">
               <div>
-                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">
-                  Total Portfolio Value
+                <p className="text-[11px] font-bold text-emerald-700 uppercase tracking-[0.18em]">
+                  Member portfolio overview
                 </p>
+                <p className="text-sm font-medium text-slate-500 mt-4">Total Portfolio Value</p>
                 <div className="flex items-baseline gap-3 mt-1">
-                  <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
+                  <h1 className="text-4xl sm:text-5xl font-semibold tracking-[-0.05em] text-slate-950">
                     ${summary.totalValue.toLocaleString()}
                   </h1>
                   <span
@@ -211,7 +212,7 @@ export default function App() {
 
               <button
                 onClick={() => setShowAddModal(true)}
-                className="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white font-medium px-4 py-2 rounded-lg text-xs transition-colors"
+                className="flex items-center gap-1.5 bg-slate-950 hover:bg-emerald-700 text-white font-semibold px-5 py-3 rounded-xl text-xs transition-all shadow-lg shadow-slate-900/15"
               >
                 <Plus className="w-4 h-4" />
                 New Investment
@@ -221,19 +222,19 @@ export default function App() {
             {/* Simple 3-column metrics */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="glass-surface rounded-2xl p-4">
-                <div className="text-xs text-slate-500">Cost Basis</div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Cost Basis</div>
                 <div className="text-lg font-semibold text-slate-900 mt-1">
                   ${summary.totalCostBasis.toLocaleString()}
                 </div>
               </div>
               <div className="glass-surface rounded-2xl p-4">
-                <div className="text-xs text-slate-500">Distributions YTD</div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Distributions YTD</div>
                 <div className="text-lg font-semibold text-slate-900 mt-1">
                   ${summary.distributionsYTD.toLocaleString()}
                 </div>
               </div>
               <div className="glass-surface rounded-2xl p-4">
-                <div className="text-xs text-slate-500">Risk Profile</div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Risk Profile</div>
                 <div className="text-lg font-semibold text-slate-900 mt-1">
                   {member.riskProfile}
                 </div>
@@ -252,6 +253,7 @@ export default function App() {
                 <h3 className="text-sm font-semibold text-slate-900">
                   Holdings ({member.investments.length})
                 </h3>
+                <p className="text-xs text-slate-500 mt-1">Your diversified allocation across OMCIF investment sleeves</p>
               </div>
 
               <div className="divide-y divide-slate-200">
