@@ -27,16 +27,19 @@ export default function PortfolioCharts({ history = [], allocation = [] }) {
   const areaPath = points.length
     ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${height - padY} L ${points[0].x.toFixed(1)} ${height - padY} Z`
     : '';
+  const periodGrowth = history.length > 1 ? history[history.length - 1].value - history[0].value : 0;
+  const periodGrowthPct = history.length > 1 ? ((periodGrowth / history[0].value) * 100).toFixed(1) : '0.0';
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div className="lg:col-span-2 glass-surface rounded-2xl p-6">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-start justify-between mb-6">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">Portfolio Valuation</h3>
-            <p className="text-xs text-slate-500">6-month net capital trajectory</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">Performance</p>
+            <h3 className="text-lg font-semibold tracking-tight text-slate-950 mt-1">Portfolio valuation</h3>
+            <p className="text-xs text-slate-500 mt-1">6-month net capital trajectory</p>
           </div>
-          <span className="text-xs text-slate-500">Jul – Dec</span>
+          <div className="text-right"><span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">+{periodGrowthPct}%</span><p className="text-[10px] text-slate-400 mt-1">Jul – Dec</p></div>
         </div>
 
         <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-48 overflow-visible">
@@ -46,6 +49,7 @@ export default function PortfolioCharts({ history = [], allocation = [] }) {
               <stop offset="100%" stopColor="#059669" stopOpacity="0.0" />
             </linearGradient>
           </defs>
+          {[0.25, 0.5, 0.75].map((ratio) => <line key={ratio} x1={padX} x2={width - padX} y1={height * ratio} y2={height * ratio} stroke="#cbd5e1" strokeOpacity="0.45" strokeDasharray="3 5" />)}
           {areaPath && <path d={areaPath} fill="url(#omcifLightGrad)" />}
           {linePath && (
             <path d={linePath} fill="none" stroke="#059669" strokeWidth="2" strokeLinecap="round" />
@@ -67,8 +71,9 @@ export default function PortfolioCharts({ history = [], allocation = [] }) {
       </div>
 
       <div className="glass-surface rounded-2xl p-6">
-        <h3 className="text-sm font-semibold text-slate-900">Sector Allocation</h3>
-        <p className="text-xs text-slate-500 mb-5">Capital distribution</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">Diversification</p>
+        <h3 className="text-lg font-semibold tracking-tight text-slate-950 mt-1">Sector allocation</h3>
+        <p className="text-xs text-slate-500 mb-6 mt-1">Where your capital is working</p>
 
         <div className="space-y-4">
           {allocation.map((item) => (

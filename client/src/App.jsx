@@ -269,12 +269,12 @@ export default function App() {
                     <div key={inv.id} className="hover:bg-slate-50/80 transition-colors">
                       <div
                         onClick={() => setExpandedId(isExpanded ? null : inv.id)}
-                        className="px-6 py-4 flex flex-wrap items-center justify-between gap-4 cursor-pointer"
+                        className="px-6 py-5 flex flex-wrap items-center justify-between gap-4 cursor-pointer"
                       >
                         <div className="min-w-[220px]">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-slate-900">{inv.name}</span>
-                            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                            <span className="text-sm font-semibold text-slate-950">{inv.name}</span>
+                            <span className="text-[10px] font-mono px-2 py-1 rounded-full bg-slate-900 text-white/90">
                               {inv.ticker}
                             </span>
                           </div>
@@ -284,7 +284,7 @@ export default function App() {
                         </div>
 
                         <div className="flex items-center gap-6">
-                          <div className="text-right">
+                          <div className="text-right min-w-[100px]">
                             <div className="text-sm font-semibold text-slate-900">
                               ${inv.currentValue.toLocaleString()}
                             </div>
@@ -317,7 +317,7 @@ export default function App() {
                       </div>
 
                       {isExpanded && (
-                        <div className="px-6 pb-4 pt-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-600 grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="mx-4 mb-4 rounded-2xl px-5 py-4 bg-slate-950/[0.03] border border-white/70 text-xs text-slate-600 grid grid-cols-1 md:grid-cols-3 gap-4">
                           <div className="md:col-span-2">
                             <span className="text-slate-400 block mb-1">Details</span>
                             {inv.details}
