@@ -1,5 +1,7 @@
 # OMCIF — Omniflow Member Investment Fund (Project Granny)
 
+The web client is deployed from the `client/` application directory.
+
 > A member-backed, multi-sector investment fund that pools contributions and allocates capital across public stocks, bonds, real estate, agriculture, infrastructure, and selected private opportunities. Members participate in portfolio income and long-term capital growth, subject to the fund’s policy, risks, fees, and available liquidity.
 
 ## Overview
