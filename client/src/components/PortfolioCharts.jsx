@@ -39,7 +39,7 @@ export default function PortfolioCharts({ history = [], allocation = [] }) {
           <span className="text-xs text-slate-500">Jul – Dec</span>
         </div>
 
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-44 overflow-visible">
+        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-48 overflow-visible">
           <defs>
             <linearGradient id="omcifLightGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#059669" stopOpacity="0.16" />
@@ -79,9 +79,9 @@ export default function PortfolioCharts({ history = [], allocation = [] }) {
                   ${item.value.toLocaleString()} ({item.percentage}%)
                 </span>
               </div>
-              <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-slate-200/70 rounded-full overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-emerald-600"
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400"
                   style={{ width: `${item.percentage}%` }}
                 />
               </div>
