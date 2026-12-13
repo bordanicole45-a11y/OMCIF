@@ -1,0 +1,56 @@
+import crypto from 'node:crypto';
+
+const sessions = globalThis.__omcifSessions || (globalThis.__omcifSessions = new Map());
+
+function readDb() {
+  const investment = (id, name, sector, ticker, costBasis, currentValue, portfolioIncome, details) => ({ id, name, sector, tier: 'Tier 1 - Liquid Public Holdings', ticker, units: Math.round(costBasis / 100), costBasis, currentValue, portfolioIncome, liquidity: 'T+2 Daily', status: 'Active', details });
+  return { members: [
+    { id: 'MEM-0001', username: 'admin', password: 'admin', fullName: 'Admin Member', role: 'Committee Chair', riskProfile: 'Multi-Sector Balanced', distributionsYTD: 2450, performanceHistory: [{ month: 'Jul', value: 49500 }, { month: 'Aug', value: 50800 }, { month: 'Sep', value: 51200 }, { month: 'Oct', value: 52900 }, { month: 'Nov', value: 54100 }, { month: 'Dec', value: 55600 }], investments: [investment('INV-001', 'NextEra Energy (NEE)', 'Energy & Power', 'NEE', 15000, 16800, 620, 'Regulated utility plus renewable generation.'), investment('INV-002', 'American Water Works (AWK)', 'Water', 'AWK', 12000, 13100, 480, 'Regulated water and wastewater utility.'), investment('INV-003', 'Prologis Industrial REIT (PLD)', 'Real Estate', 'PLD', 13000, 14500, 790, 'Industrial and logistics property.') ] },
+    { id: 'MEM-1001', username: 'amara.okafor', password: 'omcif2026!', fullName: 'Amara Okafor', role: 'Founding Member', riskProfile: 'Balanced Growth', distributionsYTD: 2180, performanceHistory: [{ month: 'Jul', value: 44200 }, { month: 'Aug', value: 45100 }, { month: 'Sep', value: 44800 }, { month: 'Oct', value: 46900 }, { month: 'Nov', value: 48450 }, { month: 'Dec', value: 49820 }], investments: [investment('INV-101', 'Global Equity Index Sleeve', 'Public Stocks', 'OMIF-EQ', 15000, 17200, 420, 'Diversified public equity exposure.'), investment('INV-102', 'Sovereign Bond Pool', 'Bonds', 'OMIF-FI', 10000, 10450, 510, 'Short-to-medium duration fixed income.') ] },
+    { id: 'MEM-1002', username: 'david.chen', password: 'omcif2026!', fullName: 'David Chen', role: 'Committee Member', riskProfile: 'Growth & Infrastructure', distributionsYTD: 4120, performanceHistory: [{ month: 'Jul', value: 81500 }, { month: 'Aug', value: 83200 }, { month: 'Sep', value: 85100 }, { month: 'Oct', value: 87400 }, { month: 'Nov', value: 89900 }, { month: 'Dec', value: 92650 }], investments: [investment('INV-201', 'CleanGrid Solar & Storage', 'Infrastructure', 'OMIF-IN', 30000, 34800, 1650, 'Utility-scale solar and battery storage assets.'), investment('INV-202', 'Global Equity Index Sleeve', 'Public Stocks', 'OMIF-EQ', 24000, 27950, 690, 'Diversified global public equities.') ] },
+    { id: 'MEM-1003', username: 'sofia.martinez', password: 'omcif2026!', fullName: 'Sofia Martinez', role: 'Member', riskProfile: 'Income & Preservation', distributionsYTD: 1490, performanceHistory: [{ month: 'Jul', value: 27900 }, { month: 'Aug', value: 28150 }, { month: 'Sep', value: 28400 }, { month: 'Oct', value: 28750 }, { month: 'Nov', value: 29100 }, { month: 'Dec', value: 29540 }], investments: [investment('INV-301', 'Sovereign Bond Pool', 'Bonds', 'OMIF-FI', 15000, 15640, 820, 'Core fixed-income sleeve.'), investment('INV-302', 'Commercial REIT', 'Real Estate', 'OMIF-RE', 8000, 8650, 490, 'Income-producing logistics property.') ] },
+  ] };
+}
+
+function sanitizeMember(member) {
+  const { password, ...safe } = member;
+  const totalValue = safe.investments.reduce((sum, inv) => sum + inv.currentValue, 0);
+  const totalCostBasis = safe.investments.reduce((sum, inv) => sum + inv.costBasis, 0);
+  const capitalGrowth = totalValue - totalCostBasis;
+  const sectorMap = {};
+  safe.investments.forEach((inv) => { sectorMap[inv.sector] = (sectorMap[inv.sector] || 0) + inv.currentValue; });
+  const allocation = Object.entries(sectorMap).map(([sector, value]) => ({
+    sector, value, percentage: totalValue ? Number(((value / totalValue) * 100).toFixed(1)) : 0,
+  }));
+  return { ...safe, summary: { totalValue, totalCostBasis, capitalGrowth, capitalGrowthPct: totalCostBasis ? Number(((capitalGrowth / totalCostBasis) * 100).toFixed(2)) : 0, distributionsYTD: safe.distributionsYTD, allocation } };
+}
+
+function getMember(req, db) {
+  const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  const memberId = sessions.get(token);
+  return memberId ? db.members.find((member) => member.id === memberId) : null;
+}
+
+export default function handler(req, res) {
+  const route = (req.query.path || []).join('/');
+  const db = readDb();
+  res.setHeader('Content-Type', 'application/json');
+
+  if (req.method === 'POST' && route === 'login') {
+    const { username, password } = req.body || {};
+    const member = db.members.find((item) => item.username.toLowerCase() === String(username || '').trim().toLowerCase() && item.password === password);
+    if (!member) return res.status(401).json({ error: 'Invalid member login credentials.' });
+    const token = crypto.randomBytes(24).toString('hex');
+    sessions.set(token, member.id);
+    return res.status(200).json({ token, member: sanitizeMember(member) });
+  }
+
+  const member = getMember(req, db);
+  if (!member) return res.status(401).json({ error: 'Session expired or invalid. Please log in again.' });
+  if (req.method === 'GET' && route === 'portfolio') return res.status(200).json({ member: sanitizeMember(member) });
+  if (req.method === 'POST' && route === 'logout') {
+    sessions.delete((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+    return res.status(200).json({ ok: true });
+  }
+  return res.status(404).json({ error: 'API route not found.' });
+}
