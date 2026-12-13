@@ -32,7 +32,10 @@ function getMember(req, db) {
 }
 
 export default function handler(req, res) {
-  const route = (req.query.path || []).join('/');
+  const rawPath = req.query?.path;
+  const route = Array.isArray(rawPath)
+    ? rawPath.join('/')
+    : String(rawPath || req.url || '').split('?')[0].replace(/^\/api\//, '').replace(/^\//, '');
   const db = readDb();
   res.setHeader('Content-Type', 'application/json');
 
