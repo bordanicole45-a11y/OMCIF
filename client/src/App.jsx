@@ -135,9 +135,9 @@ export default function App() {
   const { summary } = member;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen text-slate-900">
       {/* Minimal Top Bar */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
+      <header className="glass-surface-strong sticky top-0 z-20 border-x-0 border-t-0">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6">
             <span className="text-sm font-bold tracking-wider text-slate-900 uppercase">
@@ -220,19 +220,19 @@ export default function App() {
 
             {/* Simple 3-column metrics */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="bg-white border border-slate-200 rounded-xl p-4">
+              <div className="glass-surface rounded-2xl p-4">
                 <div className="text-xs text-slate-500">Cost Basis</div>
                 <div className="text-lg font-semibold text-slate-900 mt-1">
                   ${summary.totalCostBasis.toLocaleString()}
                 </div>
               </div>
-              <div className="bg-white border border-slate-200 rounded-xl p-4">
+              <div className="glass-surface rounded-2xl p-4">
                 <div className="text-xs text-slate-500">Distributions YTD</div>
                 <div className="text-lg font-semibold text-slate-900 mt-1">
                   ${summary.distributionsYTD.toLocaleString()}
                 </div>
               </div>
-              <div className="bg-white border border-slate-200 rounded-xl p-4">
+              <div className="glass-surface rounded-2xl p-4">
                 <div className="text-xs text-slate-500">Risk Profile</div>
                 <div className="text-lg font-semibold text-slate-900 mt-1">
                   {member.riskProfile}
@@ -247,7 +247,7 @@ export default function App() {
             />
 
             {/* Holdings List */}
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="glass-surface-strong rounded-2xl overflow-hidden">
               <div className="px-6 py-4 border-b border-slate-200">
                 <h3 className="text-sm font-semibold text-slate-900">
                   Holdings ({member.investments.length})

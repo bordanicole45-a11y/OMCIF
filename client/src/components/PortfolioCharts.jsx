@@ -30,7 +30,7 @@ export default function PortfolioCharts({ history = [], allocation = [] }) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-6">
+      <div className="lg:col-span-2 glass-surface rounded-2xl p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">Portfolio Valuation</h3>
@@ -66,7 +66,7 @@ export default function PortfolioCharts({ history = [], allocation = [] }) {
         </svg>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-6">
+      <div className="glass-surface rounded-2xl p-6">
         <h3 className="text-sm font-semibold text-slate-900">Sector Allocation</h3>
         <p className="text-xs text-slate-500 mb-5">Capital distribution</p>
 
