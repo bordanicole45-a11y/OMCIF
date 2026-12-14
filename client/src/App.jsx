@@ -230,13 +230,18 @@ export default function App() {
             </div>
 
             {summary.deductionsTotal > 0 && (
-              <div className="glass-surface rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-emerald-500">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">Community allocation</p>
-                  <h2 className="text-sm font-semibold text-slate-950 mt-1">ENN Field Exchange Research Contribution</h2>
-                  <p className="text-xs text-slate-500 mt-1">General contribution to nutrition research and the Field Exchange publication.</p>
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-end justify-between gap-3 px-1"><div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">Community giving</p><h2 className="text-xl font-semibold tracking-tight text-slate-950 mt-1">NGO contributions</h2></div><p className="text-xs text-slate-500">Gross capital ${summary.grossValue.toLocaleString()} <span className="mx-1 text-slate-300">→</span> Net balance ${summary.totalValue.toLocaleString()}</p></div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {member.deductions.map((deduction) => (
+                    <div key={deduction.id} className="glass-surface rounded-2xl p-5 border-t-2 border-t-emerald-500/70">
+                      <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">NGO contribution</p><h3 className="text-base font-semibold text-slate-950 mt-1">{deduction.name}</h3></div><span className="text-sm font-bold text-rose-600">−${deduction.amount.toLocaleString()}</span></div>
+                      <p className="text-xs leading-relaxed text-slate-500 mt-3">{deduction.details}</p>
+                      <a href={deduction.url} target="_blank" rel="noreferrer" className="inline-flex mt-4 text-[11px] font-bold text-emerald-700 hover:text-emerald-800">Visit official site ↗</a>
+                    </div>
+                  ))}
                 </div>
-                <div className="text-right"><p className="text-xs font-bold text-rose-600">−${summary.deductionsTotal.toLocaleString()}</p><p className="text-[10px] text-slate-400 mt-1">deducted from gross capital</p></div>
+                <div className="glass-surface-strong rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3"><span className="text-sm font-semibold text-slate-700">Total NGO deductions</span><span className="text-lg font-bold text-rose-600">−${summary.deductionsTotal.toLocaleString()}</span></div>
               </div>
             )}
 
