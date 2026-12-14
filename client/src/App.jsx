@@ -113,7 +113,7 @@ export default function App() {
 
           <div className="flex items-center gap-4">
             <div className="hidden sm:block text-right">
-              <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 mb-1"><ShieldCheck className="w-3 h-3" /> Secure member space</div>
+              <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 mb-1"><ShieldCheck className="w-3 h-3" /> Member account</div>
               <div className="text-xs font-medium text-slate-900">{member.fullName}</div>
               <div className="text-[11px] text-slate-500">{member.role}</div>
             </div>
@@ -158,8 +158,8 @@ export default function App() {
 
               <div className="relative flex items-end gap-5">
                 <div className="hidden sm:block text-right">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Portfolio health</p>
-                  <p className="mt-1 text-sm font-semibold text-emerald-700">Diversified &amp; active</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Account status</p>
+                  <p className="mt-1 text-sm font-semibold text-emerald-700">Active portfolio</p>
                   <p className="text-[11px] text-slate-400 mt-1">Updated today</p>
                 </div>
               </div>

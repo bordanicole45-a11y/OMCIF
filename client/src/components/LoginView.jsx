@@ -53,7 +53,7 @@ const OMCIF_SLIDES = [
     badge: 'What OMCIF Stands For',
     title: 'Omniflow Member Investment Fund',
     description:
-      'A member-owned, multi-sector investment cooperative pooling capital into resilient real-world assets, global equities, and sustainable agriculture for long-term shared prosperity.',
+      'A member-owned investment fund allocating capital across public markets, property, agriculture, and other long-term opportunities.',
     icon: ShieldCheck,
   },
   {
@@ -65,9 +65,9 @@ const OMCIF_SLIDES = [
   },
   {
     badge: 'Member-First Governance',
-    title: 'Democratic Capital & Real-Time Oversight',
+      title: 'Member Governance & Oversight',
     description:
-      'Every member holds a voice in capital allocation, quarterly distributions, and strategic partnerships through our committee-led governance portal.',
+      'Members can review allocations, distributions, liquidity terms, and governance information through the committee-led portal.',
     icon: Briefcase,
   },
 ];
@@ -244,7 +244,7 @@ export default function LoginView({ onLogin }) {
           <div className="bg-white/85 backdrop-blur-md border border-slate-200/80 rounded-2xl p-6 space-y-3 shadow-md shadow-slate-200/40">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-                Strategic Sector Partners
+                Partners
               </span>
               <div className="flex items-center gap-1.5">
                 {PARTNER_SLIDES.map((partner, idx) => (

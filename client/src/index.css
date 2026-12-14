@@ -6,12 +6,12 @@
   html { background: #eef4f7; }
   body {
     min-width: 320px;
-    background: radial-gradient(circle at 8% 0%, rgba(148,211,198,.32), transparent 30rem), radial-gradient(circle at 92% 18%, rgba(186,201,255,.26), transparent 28rem), linear-gradient(135deg,#f7fbfc 0%,#edf3f5 48%,#f7f8fc 100%);
+    background: #eef2f1;
     color: #102126;
     -webkit-font-smoothing: antialiased;
   }
 }
 @layer components {
-  .glass-surface { @apply border border-white/70 bg-white/55 backdrop-blur-2xl shadow-[0_18px_60px_rgba(35,55,66,0.10)]; }
-  .glass-surface-strong { @apply border border-white/80 bg-white/75 backdrop-blur-2xl shadow-[0_22px_70px_rgba(35,55,66,0.14)]; }
+  .glass-surface { @apply border border-white/80 bg-white/70 backdrop-blur-xl shadow-[0_12px_32px_rgba(35,55,66,0.08)]; }
+  .glass-surface-strong { @apply border border-white/90 bg-white/85 backdrop-blur-xl shadow-[0_16px_40px_rgba(35,55,66,0.10)]; }
 }
