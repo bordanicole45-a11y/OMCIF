@@ -29,6 +29,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('portfolio');
   const [expandedId, setExpandedId] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showNgoDetails, setShowNgoDetails] = useState(false);
   const [contributeTarget, setContributeTarget] = useState(null);
   const [contributeAmount, setContributeAmount] = useState('');
   const [newInv, setNewInv] = useState({
@@ -231,17 +232,21 @@ export default function App() {
 
             {summary.deductionsTotal > 0 && (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-end justify-between gap-3 px-1"><div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">Community giving</p><h2 className="text-xl font-semibold tracking-tight text-slate-950 mt-1">NGO contributions</h2></div><p className="text-xs text-slate-500">Gross capital ${summary.grossValue.toLocaleString()} <span className="mx-1 text-slate-300">→</span> Net balance ${summary.totalValue.toLocaleString()}</p></div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {member.deductions.map((deduction) => (
-                    <div key={deduction.id} className="glass-surface rounded-2xl p-5 border-t-2 border-t-emerald-500/70">
-                      <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">NGO contribution</p><h3 className="text-base font-semibold text-slate-950 mt-1">{deduction.name}</h3></div><span className="text-sm font-bold text-rose-600">−${deduction.amount.toLocaleString()}</span></div>
-                      <p className="text-xs leading-relaxed text-slate-500 mt-3">{deduction.details}</p>
-                      <a href={deduction.url} target="_blank" rel="noreferrer" className="inline-flex mt-4 text-[11px] font-bold text-emerald-700 hover:text-emerald-800">Visit official site ↗</a>
-                    </div>
-                  ))}
+                <div className="glass-surface-strong rounded-2xl p-5 sm:p-6">
+                  <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-4 text-center md:text-left">
+                    <div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total balance</p><p className="text-2xl font-bold tracking-tight text-slate-950 mt-1">${summary.grossValue.toLocaleString()}</p></div>
+                    <span className="hidden md:block text-slate-300 text-xl">−</span>
+                    <div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">NGO debit</p><p className="text-2xl font-bold tracking-tight text-rose-600 mt-1">${summary.deductionsTotal.toLocaleString()}</p></div>
+                    <span className="hidden md:block text-slate-300 text-xl">=</span>
+                    <div className="rounded-xl bg-emerald-50/80 px-4 py-3"><p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Balance after debit</p><p className="text-2xl font-bold tracking-tight text-emerald-800 mt-1">${summary.totalValue.toLocaleString()}</p></div>
+                  </div>
+                  <button type="button" onClick={() => setShowNgoDetails((open) => !open)} className="mt-5 w-full flex items-center justify-between border-t border-white/70 pt-4 text-left text-xs font-bold text-slate-600 hover:text-slate-950"><span>{showNgoDetails ? 'Hide' : 'Show'} NGO contribution details</span><span className="text-lg leading-none">{showNgoDetails ? '−' : '+'}</span></button>
+                  {showNgoDetails && <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {member.deductions.map((deduction) => (
+                      <div key={deduction.id} className="rounded-xl border border-white/80 bg-white/45 p-4"><div className="flex items-start justify-between gap-2"><h3 className="text-sm font-semibold text-slate-950">{deduction.name}</h3><span className="shrink-0 text-xs font-bold text-rose-600">−${deduction.amount.toLocaleString()}</span></div><p className="text-[11px] leading-relaxed text-slate-500 mt-2">{deduction.details}</p><a href={deduction.url} target="_blank" rel="noreferrer" className="inline-flex mt-3 text-[11px] font-bold text-emerald-700">Official site ↗</a></div>
+                    ))}
+                  </div>}
                 </div>
-                <div className="glass-surface-strong rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3"><span className="text-sm font-semibold text-slate-700">Total NGO deductions</span><span className="text-lg font-bold text-rose-600">−${summary.deductionsTotal.toLocaleString()}</span></div>
               </div>
             )}
 
