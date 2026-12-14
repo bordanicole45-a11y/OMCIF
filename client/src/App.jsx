@@ -229,6 +229,17 @@ export default function App() {
               </div>
             </div>
 
+            {summary.deductionsTotal > 0 && (
+              <div className="glass-surface rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-emerald-500">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">Community allocation</p>
+                  <h2 className="text-sm font-semibold text-slate-950 mt-1">ENN Field Exchange Research Contribution</h2>
+                  <p className="text-xs text-slate-500 mt-1">General contribution to nutrition research and the Field Exchange publication.</p>
+                </div>
+                <div className="text-right"><p className="text-xs font-bold text-rose-600">−${summary.deductionsTotal.toLocaleString()}</p><p className="text-[10px] text-slate-400 mt-1">deducted from gross capital</p></div>
+              </div>
+            )}
+
             {/* Simple 3-column metrics */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="glass-surface rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
