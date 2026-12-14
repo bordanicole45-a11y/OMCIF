@@ -1,45 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { LogOut, Plus, ChevronDown, ChevronUp, X, ShieldCheck, Sparkles } from 'lucide-react';
+import { LogOut, ChevronDown, ChevronUp, X, ShieldCheck, Sparkles } from 'lucide-react';
 import LoginView from './components/LoginView.jsx';
 import PortfolioCharts from './components/PortfolioCharts.jsx';
 import GovernanceView from './components/GovernanceView.jsx';
-
-const SECTORS = [
-  'Agriculture',
-  'Energy & Power',
-  'Real Estate',
-  'Healthcare & Life Sciences',
-  'Infrastructure',
-  'Water',
-  'Cybersecurity',
-  'Critical Minerals & Materials',
-  'Consumer Staples & Essential Goods',
-];
-
-const TIERS = [
-  'Tier 1 - Liquid Public Holdings',
-  'Tier 2 - Credit & Fixed Income',
-  'Tier 3 - Private Funds & Co-Investments',
-  'Tier 4 - Direct Assets & Operating',
-];
 
 export default function App() {
   const [token, setToken] = useState(() => localStorage.getItem('omcif_token') || '');
   const [member, setMember] = useState(null);
   const [activeTab, setActiveTab] = useState('portfolio');
   const [expandedId, setExpandedId] = useState(null);
-  const [showAddModal, setShowAddModal] = useState(false);
   const [showNgoDetails, setShowNgoDetails] = useState(false);
   const [contributeTarget, setContributeTarget] = useState(null);
   const [contributeAmount, setContributeAmount] = useState('');
-  const [newInv, setNewInv] = useState({
-    name: '',
-    sector: 'Agriculture',
-    tier: 'Tier 1 - Liquid Public Holdings',
-    amount: '',
-    liquidity: 'T+2 Daily',
-    details: '',
-  });
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -73,36 +45,6 @@ export default function App() {
     localStorage.removeItem('omcif_token');
     setToken('');
     setMember(null);
-  }
-
-  async function handleAddInvestment(e) {
-    e.preventDefault();
-    setSubmitting(true);
-    try {
-      const res = await fetch('/api/investments', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(newInv),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setMember(data.member);
-        setShowAddModal(false);
-        setNewInv({
-          name: '',
-          sector: 'Agriculture',
-          tier: 'Tier 1 - Liquid Public Holdings',
-          amount: '',
-          liquidity: 'T+2 Daily',
-          details: '',
-        });
-      }
-    } finally {
-      setSubmitting(false);
-    }
   }
 
   async function handleContribute(e) {
@@ -220,13 +162,6 @@ export default function App() {
                   <p className="mt-1 text-sm font-semibold text-emerald-700">Diversified &amp; active</p>
                   <p className="text-[11px] text-slate-400 mt-1">Updated today</p>
                 </div>
-                <button
-                  onClick={() => setShowAddModal(true)}
-                  className="flex items-center gap-1.5 bg-slate-950 hover:bg-emerald-700 text-white font-semibold px-5 py-3 rounded-xl text-xs transition-all shadow-lg shadow-slate-900/15"
-                >
-                  <Plus className="w-4 h-4" />
-                  New Investment
-                </button>
               </div>
             </div>
 
@@ -377,104 +312,6 @@ export default function App() {
           </>
         )}
       </main>
-
-      {/* New Investment Modal */}
-      {showAddModal && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <form
-            onSubmit={handleAddInvestment}
-            className="bg-white border border-slate-200 rounded-xl p-6 w-full max-w-md shadow-xl space-y-4"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-slate-900">New Investment</h3>
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="text-slate-400 hover:text-slate-700"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Name</label>
-              <input
-                type="text"
-                required
-                value={newInv.name}
-                onChange={(e) => setNewInv({ ...newInv, name: e.target.value })}
-                placeholder="e.g. West Coast Clean Energy Note"
-                className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Sector</label>
-                <select
-                  value={newInv.sector}
-                  onChange={(e) => setNewInv({ ...newInv, sector: e.target.value })}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
-                >
-                  {SECTORS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Amount ($)</label>
-                <input
-                  type="number"
-                  min="100"
-                  required
-                  value={newInv.amount}
-                  onChange={(e) => setNewInv({ ...newInv, amount: e.target.value })}
-                  placeholder="2500"
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Investment Tier
-              </label>
-              <select
-                value={newInv.tier}
-                onChange={(e) => setNewInv({ ...newInv, tier: e.target.value })}
-                className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
-              >
-                {TIERS.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Notes</label>
-              <textarea
-                rows="2"
-                value={newInv.details}
-                onChange={(e) => setNewInv({ ...newInv, details: e.target.value })}
-                placeholder="Brief description..."
-                className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 rounded-lg text-sm"
-            >
-              {submitting ? 'Allocating...' : 'Confirm Allocation'}
-            </button>
-          </form>
-        </div>
-      )}
 
       {/* Contribute Modal */}
       {contributeTarget && (
