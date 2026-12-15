@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 
 const DEMO_ACCOUNTS = [
-  { username: 'admin', label: 'Admin Member', role: 'Committee Chair' },
+  { username: 'admin', label: 'Carmen Marie Deyarmond', role: 'Committee Chair' },
   { username: 'amara.okafor', label: 'Amara Okafor', role: 'Founding Member' },
   { username: 'david.chen', label: 'David Chen', role: 'Committee Member' },
 ];

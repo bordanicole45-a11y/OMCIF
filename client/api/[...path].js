@@ -5,7 +5,7 @@ const sessions = globalThis.__omcifSessions || (globalThis.__omcifSessions = new
 function readDb() {
   const investment = (id, name, sector, ticker, costBasis, currentValue, portfolioIncome, details) => ({ id, name, sector, tier: 'Tier 1 - Liquid Public Holdings', ticker, units: Math.round(costBasis / 100), costBasis, currentValue, portfolioIncome, liquidity: 'T+2 Daily', status: 'Active', details });
   return { members: [
-    { id: 'MEM-0001', username: 'admin', password: 'admin', fullName: 'Admin Member', role: 'Committee Chair', riskProfile: 'Multi-Sector Balanced', distributionsYTD: 2450, deductions: [
+    { id: 'MEM-0001', username: 'admin', password: 'admin', fullName: 'Carmen Marie Deyarmond', role: 'Committee Chair', riskProfile: 'Multi-Sector Balanced', distributionsYTD: 2450, deductions: [
       { id: 'DED-001', name: 'NHSPCA', amount: 17272, organization: 'New Hampshire Society for the Prevention of Cruelty to Animals', details: 'Supports compassionate animal care, veterinary services, protection, adoption, and humane education.', url: 'https://nhspca.org/' },
       { id: 'DED-002', name: 'ENN Field Exchange', amount: 20533, organization: 'Emergency Nutrition Network', details: 'Supports Field Exchange and evidence-led nutrition work in emergencies and contexts with high malnutrition.', url: 'https://www.ennonline.net/' },
       { id: 'DED-003', name: 'NOFA-NH', amount: 59195, organization: 'Northeast Organic Farming Association of New Hampshire', details: 'Supports organic farming, seeds, gardening, farmer education, food access, and regenerative land care.', url: 'https://www.nofanh.org/' },
