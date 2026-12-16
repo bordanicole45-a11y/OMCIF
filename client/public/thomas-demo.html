@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Thomas | OMCIF member demo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf3f0;color:#142c2a;font:16px/1.55 system-ui,sans-serif}
+main{width:min(92%,660px);margin:6vh auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{margin-bottom:22px;letter-spacing:.14em}
+small{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+article{background:white;border-radius:24px;overflow:hidden;box-shadow:0 18px 60px #153b3014}
+section,.hero{padding:clamp(22px,5vw,40px)}
+.hero{background:linear-gradient(125deg,#104e40,#0d2131);color:white}
+.hero small{color:#96ebcc}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;letter-spacing:-.04em;margin-top:10px}
+h2{font-size:21px;letter-spacing:-.025em}
+p{margin:10px 0 18px;color:#4a605d}
+input{display:block;width:100%;border-radius:10px;padding:12px;font:inherit;border:1px solid #8bb7ae;margin:6px 0 16px}button,a{font:inherit;font-weight:650;cursor:pointer;color:#065849}
+button{border:0;background:#e7f4ee;border-radius:12px;padding:12px 18px}
+.primary{background:#095747;color:white}
+button:hover{filter:brightness(.93)}
+button:focus-visible,a:focus-visible{outline:3px solid #008b74;outline-offset:3px}
+footer{font-size:14px;margin:18px 0}
+footer button{background:transparent;padding:8px 0}
+aside{font-size:14px;color:#51675f}
+.sample{border:1px dashed #85b4a6;border-radius:16px;background:#f6fbf8;padding:20px;margin:20px 0}
+.sample strong{display:block;font-size:21px;margin:6px 0}
+.bar{height:12px;background:linear-gradient(90deg,#127963 60%,#9bc9b7 60%);border-radius:8px;margin:18px 0}
+</style>
+</head>
+<body>
+<main>
+<header><strong>OMCIF</strong><small>Interactive demo</small></header>
+<article>
+<div class="hero"><small id="role"></small><h1 id="title"></h1></div>
+<section id="panel" aria-live="polite"></section>
+</article>
+<footer><a href="/">Member sign-in</a><button id="reset">Reset demo</button></footer>
+<aside>Fictional account. No real ID, money or account access is involved. Review decisions apply only to this browser.</aside>
+</main>
+<script>
+const key = 'omcif.thomas.demo.v1'
+const el = id => document.getElementById(id)
+let state = 'start'
+let reviewing = false
+let signedIn = false
+function render() {
+  el('role').textContent = reviewing ? 'Reviewer simulation' : 'Non-admin · Thomas'
+  if (!signedIn) {
+    el('title').textContent = 'Thomas · Demo sign-in'
+    el('panel').innerHTML = '<p>Use only the shared demo credentials. This simulation is public.</p><form id="login" autocomplete="off"><label>Demo username<input id="user" required autocomplete="off" placeholder="thomas.demo"></label><label>Demo access code<input id="code" required autocomplete="off" maxlength="24" placeholder="Sample-4826"></label><p role="alert" id="error"></p><button class="primary">Sign in as Thomas</button></form>'
+    el('login').onsubmit = event => {
+      event.preventDefault()
+      if (el('user').value.trim().toLowerCase() !== 'thomas.demo' || el('code').value !== 'Sample-4826') {
+        el('error').textContent = 'Use the sample username and code shown in the fields.'
+        return
+      }
+      signedIn = true
+      if(state === 'start') state = 'required'
+      render()
+    }
+    return
+  }
+  const page = reviewing ? 'review' : state
+  const pages = {
+
+    required: ['Welcome, Thomas', '<h2>Request demo access</h2><div class="sample"><small>Fictional ID · Sample only</small><strong>Thomas Example</strong>DEMO-0002</div><p>Use this built-in sample to request a review.</p><button class="primary" data-action="send">Submit sample ID</button>'],
+    pending: ['Awaiting review', '<h2>Request received</h2><p>The sample portfolio stays closed until a decision is made. Switch views to try the reviewer controls.</p><button class="primary" data-action="review">Open reviewer simulation</button>'],
+    review: ['Pending requests · 1', '<div class="sample"><small>Sample ID · DEMO-0002</small><strong>Thomas Example</strong>Demo portfolio access</div><div class="row"><button data-action="reject">Reject</button><button class="primary" data-action="approve">Approve</button></div><p><button data-action="return">Back to member view</button></p>'],
+    rejected: ['Request declined', '<p>The sample request was rejected. You can try the walkthrough again.</p><button class="primary" data-action="enter">Try again</button>'],
+    approved: ['Welcome back, Thomas', '<small>Sample portfolio · Fictional USD</small><h2>$10,000.00</h2><div class="bar"></div><div class="row"><span>Sample fund · 60%</span><strong>$6,000</strong></div><div class="row"><span>Sample reserve · 40%</span><strong>$4,000</strong></div><p>Demo access approved. These numbers are for illustration only.</p>']
+  }
+  el('title').textContent = pages[page][0]
+  el('panel').innerHTML = pages[page][1] + '<p><button data-action="logout">Sign out</button></p>'
+}
+function save(next) {
+  state = next
+  reviewing = false
+  try {
+    if (state === 'start') localStorage.removeItem(key)
+    else localStorage.setItem(key,state)
+  } catch {}
+  render()
+}
+function restore() {
+  reviewing = false
+  try {
+    const value = localStorage.getItem(key)
+    state = ['required','pending','approved','rejected'].includes(value) ? value : 'start'
+  } catch {}
+  render()
+}
+el('panel').onclick = event => {
+  const action = event.target.dataset.action
+  if (action === 'logout') { signedIn=false; reviewing=false; render(); return }
+  if (action === 'enter' && state === 'rejected') save('required')
+  else if (action === 'send' && state === 'required') save('pending')
+  else if (state === 'pending') {
+    if (reviewing && action === 'approve') save('approved')
+    else if (reviewing && action === 'reject') save('rejected')
+    else { reviewing = action === 'review'; render() }
+  }
+}
+el('reset').onclick = () => { signedIn=false; save('start') }
+window.addEventListener('storage',event => { if (event.key === key) { signedIn=false; restore() } })
+restore()
+</script>
+</body>
+</html>

@@ -357,6 +357,7 @@ export default function LoginView({ onLogin }) {
             <div className="pt-2 border-t border-slate-100 text-center space-y-2">
               <p className="text-xs text-slate-400">Quick demo logins</p>
               <div className="flex flex-wrap justify-center gap-2">
+                <a href="/thomas-demo.html" className="rounded-lg bg-emerald-900 px-3 py-2 text-xs font-semibold text-white">Thomas · Demo</a>
                 {DEMO_ACCOUNTS.map((acc) => (
                   <button
                     key={acc.username}
