@@ -4,76 +4,106 @@
       "id": "MEM-0001",
       "username": "admin",
       "password": "admin",
-      "fullName": "Admin Member",
+      "fullName": "Carmen Marie Deyarmond",
       "role": "Committee Chair",
       "joinedDate": "2026-01-01",
       "riskProfile": "Multi-Sector Balanced",
-      "totalContributed": 50000,
+      "totalContributed": 2720043,
       "distributionsYTD": 2450,
       "performanceHistory": [
-        { "month": "Jul", "value": 49500 },
-        { "month": "Aug", "value": 50800 },
-        { "month": "Sep", "value": 51200 },
-        { "month": "Oct", "value": 52900 },
-        { "month": "Nov", "value": 54100 },
-        { "month": "Dec", "value": 55600 }
+        {
+          "month": "Jul",
+          "value": 2720043
+        },
+        {
+          "month": "Aug",
+          "value": 2720043
+        },
+        {
+          "month": "Sep",
+          "value": 2720043
+        },
+        {
+          "month": "Oct",
+          "value": 2720043
+        },
+        {
+          "month": "Nov",
+          "value": 2720043
+        },
+        {
+          "month": "Dec",
+          "value": 2623043
+        }
       ],
       "investments": [
         {
-          "id": "INV-001",
-          "name": "NextEra Energy (NEE)",
-          "sector": "Energy & Power",
-          "tier": "Tier 1 - Liquid Public Holdings",
-          "ticker": "NEE",
-          "units": 150,
-          "costBasis": 15000,
-          "currentValue": 16800,
-          "portfolioIncome": 620,
-          "liquidity": "T+2 Daily",
-          "status": "Active",
-          "details": "Regulated utility plus renewable generation; rates, capital needs, and project execution."
-        },
-        {
           "id": "INV-002",
-          "name": "American Water Works (AWK)",
-          "sector": "Water",
-          "tier": "Tier 1 - Liquid Public Holdings",
-          "ticker": "AWK",
-          "units": 85,
-          "costBasis": 12000,
-          "currentValue": 13100,
-          "portfolioIncome": 480,
-          "liquidity": "T+2 Daily",
-          "status": "Active",
-          "details": "Regulated water and wastewater utility; rate cases, capital plans, and water quality."
-        },
-        {
-          "id": "INV-003",
-          "name": "Prologis Industrial REIT (PLD)",
+          "name": "Taylor Homes",
           "sector": "Real Estate",
           "tier": "Tier 1 - Liquid Public Holdings",
-          "ticker": "PLD",
-          "units": 90,
-          "costBasis": 13000,
-          "currentValue": 14500,
-          "portfolioIncome": 790,
+          "ticker": "TAYLOR",
+          "units": 10703,
+          "costBasis": 1070300,
+          "currentValue": 1070300,
+          "portfolioIncome": 0,
           "liquidity": "T+2 Daily",
           "status": "Active",
-          "details": "Industrial and logistics property; rent growth, development pipeline, and tenant demand."
+          "details": "Illustrative residential homebuilding allocation. Official site: https://www.taylorhomes.com/"
         },
         {
           "id": "INV-004",
-          "name": "Row-Crop Farmland Fund",
+          "name": "Sustainable Agriculture & Food Systems",
           "sector": "Agriculture",
-          "tier": "Tier 3 - Private Funds & Co-Investments",
+          "tier": "Tier 1 - Liquid Public Holdings",
           "ticker": "OMIF-AG",
-          "units": 50,
-          "costBasis": 10000,
-          "currentValue": 11200,
-          "portfolioIncome": 560,
-          "liquidity": "Quarterly Window",
+          "units": 6778,
+          "costBasis": 677752,
+          "currentValue": 677752,
+          "portfolioIncome": 0,
+          "liquidity": "T+2 Daily",
           "status": "Active",
-          "details": "Diversified row-crop farmland leased to established operators."
+          "details": "Long-term agriculture and resilient food-system development allocation."
+        },
+        {
+          "id": "INV-005",
+          "name": "Diversified Member Capital Reserve",
+          "sector": "Multi-Sector Reserve",
+          "tier": "Tier 1 - Liquid Public Holdings",
+          "ticker": "OMIF-RSV",
+          "units": 9720,
+          "costBasis": 971991,
+          "currentValue": 971991,
+          "portfolioIncome": 2450,
+          "liquidity": "T+2 Daily",
+          "status": "Active",
+          "details": "General OMCIF reserve supporting diversified member capital."
+        }
+      ],
+      "deductions": [
+        {
+          "id": "DED-001",
+          "name": "NHSPCA",
+          "amount": 17272,
+          "organization": "New Hampshire Society for the Prevention of Cruelty to Animals",
+          "details": "Supports compassionate animal care, veterinary services, protection, adoption, and humane education.",
+          "url": "https://nhspca.org/"
+        },
+        {
+          "id": "DED-002",
+          "name": "ENN Field Exchange",
+          "amount": 20533,
+          "organization": "Emergency Nutrition Network",
+          "details": "Supports Field Exchange and evidence-led nutrition work in emergencies and contexts with high malnutrition.",
+          "url": "https://www.ennonline.net/"
+        },
+        {
+          "id": "DED-003",
+          "name": "NOFA-NH",
+          "amount": 59195,
+          "organization": "Northeast Organic Farming Association of New Hampshire",
+          "details": "Supports organic farming, seeds, gardening, farmer education, food access, and regenerative land care.",
+          "url": "https://www.nofanh.org/"
         }
       ]
     },

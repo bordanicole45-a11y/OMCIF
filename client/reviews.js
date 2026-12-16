@@ -5,6 +5,7 @@ import { get,put } from '@vercel/blob'
 const derive=promisify(scrypt)
 const cookie='__Host-omcif-review'
 const options={access:'private',addRandomSuffix:false,contentType:'application/json'}
+export const sample = 'OMCIF SAMPLE | FICTIONAL SAMPLE ID | ALEX EXAMPLE | SAMPLE-0001'
 const path='portfolio/access.json'
 const equal=(a,b)=>a.length===b.length && timingSafeEqual(a,b)
 const configured=()=>Boolean(process.env.BLOB_READ_WRITE_TOKEN && process.env.REVIEW_ADMIN_USER && /^[a-f0-9]{32}:[a-f0-9]{128}$/.test(process.env.REVIEW_ADMIN_HASH||''))
@@ -52,8 +53,9 @@ export async function reviewService(req,res,members,member,storage={get,put}){
   const user=members.find(m=>m.id===id && id!=='MEM-0001')
   if(!user)return reply(400,{})
   if(sending){
+    if(req.body.sample!==sample)return reply(400,{})
     if(rows[id] && rows[id].status!=='rejected')return reply(409,{})
-    rows[id]={id,fullName:user.fullName,status,request:randomUUID(),submittedAt:new Date().toISOString()}
+    rows[id]={id,sample,fullName:user.fullName,status,request:randomUUID(),submittedAt:new Date().toISOString()}
   }else{
     if(!['approved','rejected'].includes(status))return reply(400,{})
     if(rows[id]?.status!=='pending'||rows[id].request!==request)return reply(409,{})
@@ -63,9 +65,13 @@ export async function reviewService(req,res,members,member,storage={get,put}){
   catch{return reply(409,{error:'Refresh the queue and try again.'})}
   return reply(200,{status})
 }
-export async function gate(member){
-  if(!configured()||member.id==='MEM-0001') return member
-  const review=(await read()).rows[member.id]?.status||'required'
-  if(review==='approved')return {...member,review}
+export async function gate(member,portfolio,storage={get}){
+  if(member.id==='MEM-0001')return member
+  const review=configured() ? (await read(storage)).rows[member.id]?.status||'required' : 'required'
+  if(review==='approved'){
+    const {investments,deductions,distributionsYTD,performanceHistory,summary,riskProfile}=portfolio
+    return {id:member.id,fullName:member.fullName,role:'Member',review,sharedPreview:true,
+      investments,deductions,distributionsYTD,performanceHistory,summary,riskProfile}
+  }
   return {id:member.id,fullName:member.fullName,verificationOnly:true,review}
 }

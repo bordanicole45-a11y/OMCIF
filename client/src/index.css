@@ -102,3 +102,4 @@ body:has(.profile-sheet[open]){overflow:hidden}
   .workspace .glass-surface .flex.justify-between{gap:6px;flex-wrap:wrap}
   .workspace nav button{min-height:44px}
 }
+.workspace[data-theme=dark] button.annual-point:hover{background:transparent}

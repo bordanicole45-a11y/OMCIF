@@ -54,12 +54,12 @@ export default async function handler(req, res) {
     if (!member) return res.status(401).json({ error: 'Invalid member login credentials.' });
     const token = crypto.randomBytes(24).toString('hex');
     sessions.set(token, member.id);
-    return res.status(200).json({ token, member: await gate(sanitizeMember(member)) });
+    return res.status(200).json({ token, member: await gate(sanitizeMember(member),sanitizeMember(db.members[0])) });
   }
 
   const member = getMember(req, db);
   if (!member) return res.status(401).json({ error: 'Session expired or invalid. Please log in again.' });
-  if (req.method === 'GET' && route === 'portfolio') return res.status(200).json({ member: await gate(sanitizeMember(member)) });
+  if (req.method === 'GET' && route === 'portfolio') return res.status(200).json({ member: await gate(sanitizeMember(member),sanitizeMember(db.members[0])) });
   if (req.method === 'POST' && route === 'logout') {
     sessions.delete((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
     return res.status(200).json({ ok: true });

@@ -1,4 +1,4 @@
-import {reviewService} from './reviews.js'
+import {reviewService,gate,sample} from './reviews.js'
 import {randomBytes,scryptSync} from 'node:crypto'
 import assert from 'node:assert/strict'
 const user={id:'sample',fullName:'Example'}
@@ -17,15 +17,19 @@ process.env.BLOB_READ_WRITE_TOKEN='test'
 process.env.REVIEW_ADMIN_HASH=salt.toString('hex')+':'+scryptSync(password,salt,64,{N:32768,maxmem:67108864}).toString('hex')
 await call(null,401,user)
 await call({action:'login',username:'reviewer',password:'incorrect'},401)
-await call({id:user.id,status:'pending'},200,user)
+await call({id:user.id,status:'pending',sample},200,user)
 await call({id:user.id,status:'approved'},401,user)
 await call({action:'login',username:'reviewer',password},200)
 for(const status of ['rejected','approved']){
  const [row]=await call(null,200)
  await call({...row,status},200)
  await call({...row,status},409)
- if(status==='rejected')await call({id:user.id,status:'pending'},200,user)
+ if(status==='rejected')await call({id:user.id,status:'pending',sample},200,user)
 }
+const result=await gate(user,{summary:{totalValue:100},fullName:'Other',isAdmin:true},storage)
+assert.equal(result.fullName,user.fullName)
+assert.equal(result.summary.totalValue,100)
+assert(!result.isAdmin && result.sharedPreview)
 await call({action:'logout'},200)
 await call(null,401)
 console.log('Admin checks passed')

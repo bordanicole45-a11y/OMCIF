@@ -222,7 +222,7 @@ export default function App() {
             </div>
           </div>
         </dialog>
-        {member.review === 'approved' && <p role="status" className="rounded-xl bg-emerald-950 px-5 py-3 font-semibold text-white">Welcome, {member.fullName}. Your sample portfolio is open.</p>}
+        {member.review === 'approved' && <p role="status" className="rounded-xl bg-emerald-950 px-5 py-3 font-semibold text-white">Welcome, {member.fullName}. Shared sample portfolio · Read only.</p>}
         {activeTab === 'governance' ? (
           <GovernanceView />
         ) : (
@@ -291,7 +291,7 @@ export default function App() {
 
             {/* Charts */}
             <PortfolioCharts
-              annualBalance={hasPortrait ? summary.totalValue : null}
+              annualBalance={hasPortrait || member.sharedPreview ? summary.totalValue : null}
               history={member.performanceHistory}
               allocation={summary.allocation}
             />

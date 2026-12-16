@@ -14,6 +14,18 @@ app.use(express.json());
 // In-memory session store for hackathon demo
 const sessions = new Map();
 
+
+function loginMembers() {
+  const { members } = readDb();
+  if (process.env.NODE_ENV !== 'production') {
+    const legacy = path.join(__dirname, "data", "legacy-member.local.json");
+    if (fs.existsSync(legacy)) members.push(JSON.parse(fs.readFileSync(legacy,"utf8")));
+    const file = path.join(__dirname,'data','preview-member.local.json');
+    if (fs.existsSync(file)) members.push(JSON.parse(fs.readFileSync(file,'utf8')));
+  }
+  return members;
+}
+
 function readDb() {
   const raw = fs.readFileSync(DB_PATH, 'utf-8');
   return JSON.parse(raw);
@@ -23,10 +35,32 @@ function writeDb(data) {
   fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), 'utf-8');
 }
 
+const adminId = 'MEM-0001';
+const reviewPath = path.join(__dirname, 'data', 'demo-reviews.json');
+const reviews = fs.existsSync(reviewPath) ? JSON.parse(fs.readFileSync(reviewPath,'utf8')) : {};
+function reviewState(id) {
+  return reviews[id]?.status || 'required';
+}
+
 function sanitizeMember(member) {
+  const isAdmin = member.id === adminId;
+  if (!isAdmin && reviewState(member.id) !== 'approved') {
+    const {id, fullName} = member;
+    return {id, fullName, verificationOnly:true, review:reviewState(id)};
+  }
+  if (!isAdmin) {
+    const {investments, deductions, performanceHistory, distributionsYTD, riskProfile} =
+      readDb().members.find(m => m.id === adminId);
+    member = {id:member.id, fullName:member.fullName, role:'Member', sharedPreview:true,
+      investments, deductions, performanceHistory, distributionsYTD, riskProfile};
+  }
+  member = {...member, isAdmin, review:isAdmin ? null : 'approved'};
   const { password, ...safe } = member;
-  const totalValue = safe.investments.reduce((sum, inv) => sum + inv.currentValue, 0);
-  const totalCostBasis = safe.investments.reduce((sum, inv) => sum + inv.costBasis, 0);
+
+  const grossValue = safe.investments.reduce((sum, inv) => sum + inv.currentValue, 0);
+  const deductionsTotal = (safe.deductions || []).reduce((sum, item) => sum + item.amount, 0);
+  const totalValue = grossValue - deductionsTotal;
+  const totalCostBasis = safe.investments.reduce((sum, inv) => sum + inv.costBasis, 0) - deductionsTotal;
   const capitalGrowth = totalValue - totalCostBasis;
   const capitalGrowthPct = totalCostBasis > 0 ? (capitalGrowth / totalCostBasis) * 100 : 0;
 
@@ -37,12 +71,14 @@ function sanitizeMember(member) {
   const allocation = Object.entries(sectorMap).map(([sector, value]) => ({
     sector,
     value,
-    percentage: totalValue > 0 ? Number(((value / totalValue) * 100).toFixed(1)) : 0,
+    percentage: grossValue > 0 ? Number(((value / grossValue) * 100).toFixed(1)) : 0,
   }));
 
   return {
     ...safe,
     summary: {
+      grossValue,
+      deductionsTotal,
       totalValue,
       totalCostBasis,
       capitalGrowth,
@@ -63,9 +99,38 @@ function authMiddleware(req, res, next) {
   if (!memberId) {
     return res.status(401).json({ error: 'Session expired or invalid. Please log in again.' });
   }
+  if (memberId !== adminId && !['/api/portfolio', '/api/logout', '/api/reviews'].includes(req.route.path)) {
+    return res.status(403).json({ error: 'Verification only.' });
+  }
   req.memberId = memberId;
   next();
 }
+
+app.get('/api/reviews', authMiddleware, (req,res) => {
+  if (req.memberId !== adminId) return res.sendStatus(403);
+  const items = loginMembers().filter(m => reviewState(m.id) === 'pending')
+    .map(({id,fullName}) => ({id,fullName, request:reviews[id].request, sample:reviews[id].sample}));
+  res.json(items);
+});
+
+app.post('/api/reviews', authMiddleware, (req,res) => {
+  const admin = req.memberId === adminId;
+  const {id, status, request} = req.body || {};
+  if (admin) {
+    if (!['approved','rejected'].includes(status) || !loginMembers().some(m => m.id === id && id !== adminId)) return res.sendStatus(400);
+    if (reviewState(id) !== 'pending' || reviews[id].request !== request) return res.sendStatus(409);
+  } else {
+    if (id !== req.memberId || status !== 'pending') return res.sendStatus(403);
+    if (!['required','rejected'].includes(reviewState(id))) return res.sendStatus(409);
+  }
+  const sample = 'OMCIF SAMPLE | FICTIONAL SAMPLE ID | ALEX EXAMPLE | SAMPLE-0001';
+  if (!admin && req.body.sample !== sample) return res.sendStatus(400);
+  const entry = {status, request:crypto.randomUUID(), ...(!admin && {sample})};
+  fs.writeFileSync(reviewPath + '.tmp', JSON.stringify({...reviews,[id]:entry}));
+  fs.renameSync(reviewPath + '.tmp', reviewPath);
+  reviews[id] = entry;
+  res.json({status});
+});
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'OMCIF Member Portfolio API' });
@@ -77,8 +142,7 @@ app.post('/api/login', (req, res) => {
     return res.status(400).json({ error: 'Username and password are required.' });
   }
 
-  const db = readDb();
-  const member = db.members.find(
+  const member = loginMembers().find(
     (m) => m.username.toLowerCase() === username.trim().toLowerCase() && m.password === password
   );
 
@@ -102,8 +166,7 @@ app.post('/api/logout', authMiddleware, (req, res) => {
 });
 
 app.get('/api/portfolio', authMiddleware, (req, res) => {
-  const db = readDb();
-  const member = db.members.find((m) => m.id === req.memberId);
+  const member = loginMembers().find((m) => m.id === req.memberId);
   if (!member) {
     return res.status(404).json({ error: 'Member not found.' });
   }

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>Sample ID | OMCIF Preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f1;color:#122f2d;font:16px/1.55 system-ui;min-height:100svh;display:grid;place-items:center}
+main{width:min(100%,480px);background:white;padding:clamp(18px,5vw,36px);border-radius:22px}
+body.embedded{background:white;min-height:0}
+small{color:#08765a;font-weight:750;letter-spacing:.12em}
+h1{font-size:29px;letter-spacing:-.04em;margin:8px 0}
+p{font-size:14px;color:#486260;margin:10px 0 18px}
+a{color:#075b46;font-weight:650}
+label{display:block;font-weight:650;margin:18px 0 8px}
+input,button{font:inherit;width:100%;border-radius:12px;padding:14px}
+input{background:#f1f7f4;border:1px dashed #71998a;font-size:14px}
+button{background:#094c3d;color:white;font-weight:650;border:0;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #119775;outline-offset:4px}
+#status{min-height:24px}#status.error{color:#9f2433}
+</style>
+<main>
+<small>OMCIF · MEMBER PREVIEW</small>
+<h1>Submit a sample ID</h1>
+<p>Use the fictional ID below to try the review process. Real identification documents are not accepted.</p>
+<a id="sample" download="OMCIF-sample-ID.txt">Download sample ID</a>
+<label for="file">Select the downloaded sample</label>
+<input id="file" type="file" accept=".txt,text/plain">
+<p id="status" role="status">The file stays on this device.</p>
+<button id="done" disabled>Finish walkthrough</button>
+</main>
+<script>
+const embedded=window.parent!==window
+const sample='OMCIF SAMPLE | FICTIONAL SAMPLE ID | ALEX EXAMPLE | SAMPLE-0001'
+const input=document.getElementById('file')
+const statusLine=document.getElementById('status')
+const done=document.getElementById('done')
+document.getElementById('sample').href='data:text/plain;charset=utf-8,'+encodeURIComponent(sample)
+if(embedded){document.body.className='embedded';done.hidden=true}
+function notify(value){if(embedded)parent.postMessage(value,location.origin)}
+input.onchange=async()=>{
+  notify('sample-reset')
+  done.disabled=true
+  const file=input.files[0]
+  let valid=false
+  try{valid=file?.size===sample.length && file.name.toLowerCase().endsWith('.txt') && await file.text()===sample}catch{}
+  if(file!==input.files[0])return
+  statusLine.className=valid?'':'error'
+  statusLine.textContent=valid?'Sample ID ready for review.':'Choose the fictional sample downloaded above.'
+  if(valid){done.disabled=false;notify('sample-complete')}
+  else input.value=''
+}
+done.onclick=()=>{
+  statusLine.textContent='Walkthrough finished. No identity check was performed.'
+  input.value=''
+  done.disabled=true
+}
+</script></html>
