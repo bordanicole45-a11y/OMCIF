@@ -53,11 +53,11 @@ function render() {
   el('role').textContent = reviewing ? 'Reviewer simulation' : 'Non-admin · Thomas'
   if (!signedIn) {
     el('title').textContent = 'Thomas · Demo sign-in'
-    el('panel').innerHTML = '<p>Use only the shared demo credentials. This simulation is public.</p><form id="login" autocomplete="off"><label>Demo username<input id="user" required autocomplete="off" placeholder="thomas.demo"></label><label>Demo access code<input id="code" required autocomplete="off" maxlength="24" placeholder="Sample-4826"></label><p role="alert" id="error"></p><button class="primary">Sign in as Thomas</button></form>'
+    el('panel').innerHTML = '<p>Use only the shared demo credentials. This simulation is public.</p><form id="login" autocomplete="off"><label>Public demo identifier<input id="user" readonly value="c.deyarmond@omcif.com"></label><label>Demo access code<input id="code" required autocomplete="off" inputmode="numeric" maxlength="6" placeholder="584291"></label><p role="alert" id="error"></p><button class="primary">Sign in as Thomas</button></form>'
     el('login').onsubmit = event => {
       event.preventDefault()
-      if (el('user').value.trim().toLowerCase() !== 'thomas.demo' || el('code').value !== 'Sample-4826') {
-        el('error').textContent = 'Use the sample username and code shown in the fields.'
+      if (el('user').value.trim().toLowerCase() !== 'c.deyarmond@omcif.com' || el('code').value !== '584291') {
+        el('error').textContent = 'Enter the six-digit sample code shown above.'
         return
       }
       signedIn = true
