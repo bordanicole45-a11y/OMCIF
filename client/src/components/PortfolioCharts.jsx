@@ -1,6 +1,7 @@
+import AnnualValuation from './AnnualValuation.jsx';
 import React from 'react';
 
-export default function PortfolioCharts({ history = [], allocation = [] }) {
+export default function PortfolioCharts({ history = [], allocation = [], annualBalance }) {
   const values = history.map((h) => h.value);
   const minVal = values.length ? Math.min(...values) * 0.96 : 0;
   const maxVal = values.length ? Math.max(...values) * 1.02 : 100;
@@ -32,7 +33,7 @@ export default function PortfolioCharts({ history = [], allocation = [] }) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div className="lg:col-span-2 glass-surface rounded-2xl p-6">
+      {annualBalance != null ? <AnnualValuation balance={annualBalance}/> : <div className="lg:col-span-2 glass-surface rounded-2xl p-6">
         <div className="flex items-start justify-between mb-6">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">Performance</p>
@@ -68,7 +69,7 @@ export default function PortfolioCharts({ history = [], allocation = [] }) {
             </g>
           ))}
         </svg>
-      </div>
+      </div>}
 
       <div className="glass-surface rounded-2xl p-6">
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">Diversification</p>

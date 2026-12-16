@@ -1,19 +1,59 @@
 import React, { useState, useEffect } from 'react';
-import { LogOut, ChevronDown, ChevronUp, X, Sparkles, UserCircle } from 'lucide-react';
+import { ChevronRight, LogOut, ChevronDown, ChevronUp, X, UserCircle } from 'lucide-react';
 import LoginView from './components/LoginView.jsx';
 import PortfolioCharts from './components/PortfolioCharts.jsx';
 import GovernanceView from './components/GovernanceView.jsx';
 
-const PROFILE_IMAGES = ['/carmen-portrait-1.jpg', '/carmen-portrait-2.jpg'];
+
+
+import ReviewPortal from './components/ReviewPortal.jsx';
+
+function AdminLogin({ onLogin }) {
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function submit(event) {
+    event.preventDefault();
+    const body = JSON.stringify(Object.fromEntries(new FormData(event.currentTarget)));
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/login', {method:'POST', headers:{'Content-Type':'application/json'}, body});
+      if (!response.ok) return setError('Sign-in failed. Check your admin credentials.');
+      const {token,member} = await response.json();
+      if (!member?.isAdmin) {
+        await fetch('/api/logout', {method:'POST',headers:{Authorization:'Bearer ' + token}});
+        return setError('This account has no admin access.');
+      }
+      onLogin(token,member);
+    } catch { setError('Unable to reach the admin service.'); }
+    finally { setBusy(false); }
+  }
+  return (
+    <form className="glass-surface-strong space-y-5 rounded-3xl p-7" onSubmit={submit}>
+      <h2 className="text-xl font-bold">Admin sign-in</h2>
+      <label className="block font-medium">Username<input className="mt-2 block w-full rounded-xl border p-3" name="username" autoComplete="username" required /></label>
+      <label className="block font-medium">Password<input className="mt-2 block w-full rounded-xl border p-3" name="password" type="password" autoComplete="current-password" required /></label>
+      {error && <p role="alert" className="text-rose-800">{error}</p>}
+      <button disabled={busy} className="rounded-xl bg-emerald-900 px-6 py-3 font-bold text-white">{busy ? 'Signing in…' : 'Open review queue'}</button>
+    </form>
+  );
+}
 
 export default function App() {
-  const [token, setToken] = useState(() => localStorage.getItem('omcif_token') || '');
+  const [token, setToken] = useState(() => sessionStorage.getItem('omcif_token') || '');
   const [member, setMember] = useState(null);
   const [activeTab, setActiveTab] = useState('portfolio');
   const [expandedId, setExpandedId] = useState(null);
   const [showNgoDetails, setShowNgoDetails] = useState(false);
-  const [showProfile, setShowProfile] = useState(false);
-  const [profileImageIndex, setProfileImageIndex] = useState(0);
+  const profile = React.useRef(null);
+  const [dark, setDark] = useState(() => {
+    const saved = localStorage.getItem('portfolio-theme');
+    return saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+  function selectTheme(nextDark) {
+    setDark(nextDark);
+    localStorage.setItem('portfolio-theme', nextDark ? 'dark' : 'light');
+  }
   const [contributeTarget, setContributeTarget] = useState(null);
   const [contributeAmount, setContributeAmount] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -29,19 +69,14 @@ export default function App() {
       })
       .then((data) => setMember(data.member))
       .catch(() => {
-        localStorage.removeItem('omcif_token');
+        sessionStorage.removeItem('omcif_token');
         setToken('');
         setMember(null);
       });
   }, [token]);
 
-  useEffect(() => {
-    const timer = setInterval(() => setProfileImageIndex((index) => (index + 1) % PROFILE_IMAGES.length), 5000);
-    return () => clearInterval(timer);
-  }, []);
-
   function handleLogin(newToken, memberData) {
-    localStorage.setItem('omcif_token', newToken);
+    sessionStorage.setItem('omcif_token', newToken);
     setToken(newToken);
     setMember(memberData);
   }
@@ -51,9 +86,11 @@ export default function App() {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
     }).catch(() => {});
-    localStorage.removeItem('omcif_token');
+    sessionStorage.removeItem('omcif_token');
     setToken('');
     setMember(null);
+    profile.current?.close();
+    setActiveTab('portfolio');
   }
 
   async function handleContribute(e) {
@@ -80,26 +117,55 @@ export default function App() {
     }
   }
 
+  if (/^\/admin\/?$/.test(location.pathname)) {
+    return (
+      <main className="mx-auto max-w-4xl px-4 py-8 sm:py-14">
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <a href="/" className="font-bold tracking-widest text-emerald-950">OMCIF</a>
+          <div className="flex items-center gap-5 text-sm font-semibold">
+            <a href="/">Member portal</a>
+            {token && <button className="rounded-xl border border-slate-300 bg-white px-4 py-2" onClick={handleLogout}>Sign out</button>}
+          </div>
+        </header>
+        <div className="mb-5 rounded-3xl bg-gradient-to-br from-emerald-950 to-slate-950 p-7 text-white sm:p-10">
+          <p className="text-xs font-bold uppercase tracking-widest text-emerald-200">Admin portal · Preview</p>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Verification requests</h1>
+        </div>
+        {!token ? <AdminLogin onLogin={handleLogin} /> : !member ? <p role="status">Checking access…</p>
+          : member.isAdmin ? <ReviewPortal token={token} member={member} />
+          : <p role="alert">This account has no admin access. Sign out to switch accounts.</p>}
+      </main>
+    );
+  }
+
   if (!token || !member) {
     return <LoginView onLogin={handleLogin} />;
   }
 
+  if (member.verificationOnly) {
+    return <ReviewPortal key={member.id} token={token} member={member} onChange={setMember} logout={handleLogout} />;
+  }
+
   const { summary } = member;
+  const hasPortrait = member.id === 'MEM-0001';
+  const displayName = hasPortrait ? 'Carmen Marie Deyarmond' : member.fullName;
+  const portrait = (
+    <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-slate-800 text-white">
+      {hasPortrait ? <img src="/carmen-portrait-1.jpg" alt="" className="h-full w-full object-cover object-[50%_28%] absolute inset-0" /> : <UserCircle size="50%" />}
+    </span>
+  );
 
   return (
-    <div className="min-h-screen text-slate-900">
+    <div className="workspace min-h-screen text-slate-900" data-theme={dark ? "dark" : "light"}>
       {/* Minimal Top Bar */}
       <header className="glass-surface-strong sticky top-0 z-20 border-x-0 border-t-0">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-xl bg-slate-950 text-xs font-black text-white shadow-lg shadow-slate-900/20">O</span>
-              <span className="text-sm font-black tracking-[0.22em] text-slate-900 uppercase">OMCIF</span>
-            </div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-1">
+          <div className="flex items-center gap-1 sm:gap-6">
+            <img src="/omniflow-emerald.png" alt="Omniflow · OMCIF" className="portfolio-brand" />
             <nav className="flex items-center gap-1">
               <button
                 onClick={() => setActiveTab('portfolio')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                className={`px-2 sm:px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
                   activeTab === 'portfolio'
                     ? 'bg-slate-950 text-white shadow-md shadow-slate-900/15'
                     : 'text-slate-500 hover:text-slate-900'
@@ -109,7 +175,7 @@ export default function App() {
               </button>
               <button
                 onClick={() => setActiveTab('governance')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                className={`px-2 sm:px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
                   activeTab === 'governance'
                     ? 'bg-slate-950 text-white shadow-md shadow-slate-900/15'
                     : 'text-slate-500 hover:text-slate-900'
@@ -120,48 +186,58 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="relative flex items-center gap-3">
-            <button type="button" onClick={() => setShowProfile((open) => !open)} className="hidden sm:flex items-center gap-2 rounded-xl border border-white/80 bg-white/55 px-3 py-2 text-left shadow-sm hover:bg-white/85">
-              <span className="relative h-9 w-9 overflow-hidden rounded-xl bg-slate-950 shadow-sm"><img src={PROFILE_IMAGES[profileImageIndex]} alt="Carmen Marie Deyarmond" className="h-full w-full object-cover object-top transition-opacity duration-700" /></span>
-              <span><span className="block text-xs font-semibold text-slate-900">{member.fullName}</span><span className="block text-[10px] text-slate-500">{member.role}</span></span>
-            </button>
-            <div className="sm:hidden"><UserCircle className="w-5 h-5 text-slate-700" /></div>
-            {showProfile && <div className="absolute right-0 top-12 z-30 w-72 overflow-hidden rounded-2xl border border-white/90 bg-white/95 shadow-2xl backdrop-blur-xl"><img src={PROFILE_IMAGES[profileImageIndex]} alt="Carmen Marie Deyarmond" className="h-32 w-full object-cover object-top grayscale" /><div className="p-4"><div className="border-b border-slate-100 pb-4"><p className="text-sm font-semibold text-slate-950">{member.fullName}</p><p className="text-xs text-slate-500 mt-1">{member.role}</p></div><div className="grid grid-cols-2 gap-3 py-4"><div><p className="text-[10px] uppercase tracking-wider text-slate-400">Risk profile</p><p className="text-xs font-semibold text-slate-800 mt-1">{member.riskProfile}</p></div><div><p className="text-[10px] uppercase tracking-wider text-slate-400">Holdings</p><p className="text-xs font-semibold text-slate-800 mt-1">{member.investments.length} positions</p></div></div><button type="button" onClick={handleLogout} className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-950 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700"><LogOut className="w-3.5 h-3.5" /> Sign out</button></div></div>}
-            <div className="hidden sm:block text-right">
-              <div className="text-xs font-medium text-slate-900">{member.fullName}</div>
-              <div className="text-[11px] text-slate-500">{member.role}</div>
-            </div>
-            <button
-              onClick={handleLogout}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/80 border border-white/70 shadow-sm"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              Sign out
-            </button>
-          </div>
+          <button className="orb" type="button" aria-label="Dark mode" aria-pressed={dark}
+            title={dark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => selectTheme(!dark)}>
+            <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+              <defs><mask id="lunar"><rect width="32" height="32" fill="white"/><circle className="shadow-disc" cx="40" cy="9" r="10" fill="black"/></mask></defs>
+              <circle className="sun-disc" cx="16" cy="16" r="7" fill="currentColor" mask="url(#lunar)"/>
+              <g className="sun-rays" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round">
+                {Array.from({length:8},(_,i)=><path key={i} transform={'rotate('+i*45+' 16 16)'} d="M16 2v3"/>)}
+              </g>
+            </svg>
+          </button>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-7 space-y-5">
+        <button className="profile-entry" type="button" aria-haspopup="dialog" onClick={() => profile.current.showModal()}>
+          <span className="profile-photo">{portrait}</span>
+          <span><strong>{displayName}</strong><span className="profile-caption">View profile</span></span>
+          <ChevronRight className="ml-auto shrink-0" />
+        </button>
+        <dialog ref={profile} aria-labelledby="profile-name" className="profile-sheet" onClick={e => { if (e.target === e.currentTarget) profile.current.close(); }}>
+          <div className="min-h-full">
+            <div className="flex items-center justify-between p-5">
+              <strong>Profile</strong>
+              <button aria-label="Close profile" className="theme-switch" onClick={() => profile.current.close()}><X size={20}/></button>
+            </div>
+            <div className="px-6 pb-8">
+              <div className="relative aspect-[5/4] overflow-hidden rounded-2xl">{portrait}</div>
+              <h2 id="profile-name" className="mt-6 text-3xl font-bold tracking-tight">{displayName}</h2>
+              <dl className="my-6">
+                {[['Role',member.role],['Risk profile',member.riskProfile],['Holdings',member.investments.length]].map(([label,value]) =>
+                  <div key={label} className="flex justify-between gap-5 border-b py-4 text-sm"><dt>{label}</dt><dd className="text-right font-bold">{value}</dd></div>)}
+              </dl>
+              <button onClick={handleLogout} className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-900 py-4 font-semibold text-white"><LogOut size={18}/> Sign out</button>
+            </div>
+          </div>
+        </dialog>
+        {member.review === 'approved' && <p role="status" className="rounded-xl bg-emerald-950 px-5 py-3 font-semibold text-white">Welcome, {member.fullName}. Your sample portfolio is open.</p>}
         {activeTab === 'governance' ? (
           <GovernanceView />
         ) : (
           <>
-            {/* Summary Header */}
-            <div className="glass-surface-strong relative overflow-hidden rounded-3xl p-6 sm:p-8 flex flex-wrap items-end justify-between gap-8">
-              <div className="absolute -right-16 -top-24 h-64 w-64 rounded-full bg-emerald-300/20 blur-3xl pointer-events-none" />
-              <div className="relative">
-                <p className="text-[11px] font-bold text-emerald-700 uppercase tracking-[0.18em]">
-                  Member portfolio overview
-                </p>
-                <div className="flex items-center gap-2 mt-4"><Sparkles className="w-4 h-4 text-emerald-600" /><p className="text-sm font-medium text-slate-500">Total Portfolio Value</p></div>
-                <div className="flex items-baseline gap-3 mt-1">
-                  <h1 className="text-4xl sm:text-5xl font-semibold tracking-[-0.05em] text-slate-950">
+            <section className="balance-banner">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">OMCIF · Fictional portfolio</p>
+                <h1 className="mt-5 text-base font-medium text-slate-300">Portfolio balance</h1>
+                <div className="flex flex-wrap items-baseline gap-3 mt-1">
+                  <p className="text-3xl sm:text-4xl font-bold tabular-nums tracking-tight lg:text-5xl">
                     ${summary.totalValue.toLocaleString()}
-                  </h1>
+                  </p>
                   <span
                     className={`text-xs font-medium ${
-                      summary.capitalGrowth >= 0 ? 'text-emerald-700' : 'text-rose-600'
+                      summary.capitalGrowth >= 0 ? 'text-emerald-300' : 'text-rose-300'
                     }`}
                   >
                     {summary.capitalGrowth >= 0 ? '+' : ''}$
@@ -169,60 +245,53 @@ export default function App() {
                   </span>
                 </div>
               </div>
-
-              <div className="relative flex items-end gap-5">
-                <div className="hidden sm:block text-right">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Account status</p>
-                  <p className="mt-1 text-sm font-semibold text-emerald-700">Active portfolio</p>
-                  <p className="text-[11px] text-slate-400 mt-1">Updated today</p>
-                </div>
-              </div>
-            </div>
+            </section>
+            {member.isAdmin && <ReviewPortal token={token} member={member} />}
 
             {summary.deductionsTotal > 0 && (
               <div className="space-y-4">
                 <div className="glass-surface-strong rounded-2xl p-5 sm:p-6">
-                  <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-4 text-center md:text-left">
-                    <div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total balance</p><p className="text-2xl font-bold tracking-tight text-slate-950 mt-1">${summary.grossValue.toLocaleString()}</p></div>
-                    <span className="hidden md:block text-slate-300 text-xl">−</span>
-                    <div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">NGO debit</p><p className="text-2xl font-bold tracking-tight text-rose-600 mt-1">${summary.deductionsTotal.toLocaleString()}</p></div>
-                    <span className="hidden md:block text-slate-300 text-xl">=</span>
-                    <div className="rounded-xl bg-emerald-50/80 px-4 py-3"><p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Balance after debit</p><p className="text-2xl font-bold tracking-tight text-emerald-800 mt-1">${summary.totalValue.toLocaleString()}</p></div>
-                  </div>
-                  <button type="button" onClick={() => setShowNgoDetails((open) => !open)} className="mt-5 w-full flex items-center justify-between border-t border-white/70 pt-4 text-left text-xs font-bold text-slate-600 hover:text-slate-950"><span>{showNgoDetails ? 'Hide' : 'Show'} NGO contribution details</span><span className="text-lg leading-none">{showNgoDetails ? '−' : '+'}</span></button>
+                  <h2 className="text-xl font-bold tracking-tight">Illustrative balance breakdown</h2>
+                  <dl className="mt-4 grid gap-3 tabular-nums md:grid-cols-3">
+                    {[
+                      ['Before contributions', summary.grossValue, 'text-slate-950'],
+                      ['NGO contributions', -summary.deductionsTotal, 'text-rose-700'],
+                      ['Remaining balance', summary.totalValue, 'text-emerald-800'],
+                    ].map(([label, amount, color]) => (
+                      <div key={label} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-4 last:bg-emerald-50 md:block">
+                        <dt className="text-sm font-medium text-slate-600">{label}</dt>
+                        <dd className={'text-xl font-bold tracking-tight md:mt-1 lg:text-2xl ' + color}>
+                          {amount.toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0})}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <button type="button" aria-expanded={showNgoDetails} onClick={() => setShowNgoDetails((open) => !open)} className="mt-5 w-full flex items-center justify-between border-t border-white/70 pt-4 text-left text-xs font-bold text-slate-600 hover:text-slate-950"><span>{showNgoDetails ? 'Hide' : 'Show'} NGO contribution details</span><span className="text-lg leading-none">{showNgoDetails ? '−' : '+'}</span></button>
                   {showNgoDetails && <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
                     {member.deductions.map((deduction) => (
-                      <div key={deduction.id} className="rounded-xl border border-white/80 bg-white/45 p-4"><div className="flex items-start justify-between gap-2"><h3 className="text-sm font-semibold text-slate-950">{deduction.name}</h3><span className="shrink-0 text-xs font-bold text-rose-600">−${deduction.amount.toLocaleString()}</span></div><p className="text-[11px] leading-relaxed text-slate-500 mt-2">{deduction.details}</p><a href={deduction.url} target="_blank" rel="noreferrer" className="inline-flex mt-3 text-[11px] font-bold text-emerald-700">Official site ↗</a></div>
+                      <div key={deduction.id} className="rounded-xl border border-white/80 bg-white/45 p-4"><div className="flex items-start justify-between gap-2"><h3 className="text-sm font-semibold text-slate-950">{deduction.name}</h3><span className="shrink-0 text-xs font-bold text-rose-600">−${deduction.amount.toLocaleString()}</span></div><p className="text-sm leading-relaxed text-slate-600 mt-2">{deduction.details}</p><a href={deduction.url} target="_blank" rel="noreferrer" className="inline-flex mt-3 text-[11px] font-bold text-emerald-700">Official site ↗</a></div>
                     ))}
                   </div>}
                 </div>
               </div>
             )}
 
-            {/* Simple 3-column metrics */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="glass-surface rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Cost Basis</div>
-                <div className="text-2xl font-semibold tracking-tight text-slate-950 mt-2">
-                  ${summary.totalCostBasis.toLocaleString()}
+            <dl className="grid gap-5 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-3 sm:divide-x sm:gap-0 sm:py-7">
+              {[
+                ['Cost basis', '$' + summary.totalCostBasis.toLocaleString()],
+                ['Distributions this year', '$' + summary.distributionsYTD.toLocaleString()],
+                ['Risk profile', member.riskProfile],
+              ].map(([label, value]) => (
+                <div key={label} className="flex items-baseline justify-between gap-3 sm:block sm:px-5">
+                  <dt className="text-sm font-medium text-slate-600">{label}</dt>
+                  <dd className="text-right text-lg font-bold leading-tight tracking-tight tabular-nums sm:mt-2 sm:text-left lg:text-xl">{value}</dd>
                 </div>
-              </div>
-              <div className="glass-surface rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Distributions YTD</div>
-                <div className="text-2xl font-semibold tracking-tight text-slate-950 mt-2">
-                  ${summary.distributionsYTD.toLocaleString()}
-                </div>
-              </div>
-              <div className="glass-surface rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Risk Profile</div>
-                <div className="text-base font-semibold text-slate-950 mt-2 leading-6">
-                  {member.riskProfile}
-                </div>
-              </div>
-            </div>
+              ))}
+            </dl>
 
             {/* Charts */}
             <PortfolioCharts
+              annualBalance={hasPortrait ? summary.totalValue : null}
               history={member.performanceHistory}
               allocation={summary.allocation}
             />
@@ -234,9 +303,13 @@ export default function App() {
                 <h3 className="text-base font-semibold text-slate-950">
                   Holdings ({member.investments.length})
                 </h3>
-                <p className="text-xs text-slate-500 mt-1">Your diversified allocation across OMCIF investment sleeves</p>
+                <p className="text-sm text-slate-600 mt-1">Select a holding to see its cost, income and units.</p>
                 </div>
-                <span className="hidden sm:inline-flex rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Live portfolio</span>
+                <span className="hidden sm:block text-right text-sm text-slate-600">Holdings value
+                  <strong className="block text-xl tracking-tight tabular-nums text-slate-950">
+                    ${member.investments.reduce((sum, item) => sum + item.currentValue, 0).toLocaleString()}
+                  </strong>
+                </span>
               </div>
 
               <div className="divide-y divide-slate-200">
@@ -250,23 +323,24 @@ export default function App() {
                     <div key={inv.id} className="hover:bg-slate-50/80 transition-colors">
                       <div
                         onClick={() => setExpandedId(isExpanded ? null : inv.id)}
-                        className="px-6 py-5 flex flex-wrap items-center justify-between gap-4 cursor-pointer"
+                        className="px-4 sm:px-6 py-5 grid gap-4 md:grid-cols-[1fr_auto] items-center cursor-pointer"
                       >
-                        <div className="min-w-[220px]">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-slate-950">{inv.name}</span>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button type="button" aria-expanded={isExpanded} className="text-left text-base font-bold text-slate-950 hover:underline">{inv.name}</button>
+                            {inv.ticker &&
                             <span className="text-[10px] font-mono px-2 py-1 rounded-full bg-slate-900 text-white/90">
                               {inv.ticker}
-                            </span>
+                            </span>}
                           </div>
                           <div className="text-xs text-slate-500 mt-0.5">
-                            {inv.sector} · {inv.tier || 'Tier 1'} · {inv.liquidity}
+                            {[inv.sector, inv.tier, inv.liquidity].filter(Boolean).join(' · ')}
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-6">
-                          <div className="text-right min-w-[100px]">
-                            <div className="text-sm font-semibold text-slate-900">
+                        <div className="flex flex-wrap justify-between items-center gap-3 sm:gap-6">
+                          <div className="md:text-right min-w-[100px] tabular-nums">
+                            <div className="text-lg font-bold text-slate-900">
                               ${inv.currentValue.toLocaleString()}
                             </div>
                             <div
@@ -278,7 +352,7 @@ export default function App() {
                             </div>
                           </div>
 
-                          <button
+                          {import.meta.env.DEV && member.isAdmin && <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
@@ -287,7 +361,7 @@ export default function App() {
                             className="px-3 py-1.5 rounded-md bg-white hover:bg-slate-100 text-xs font-medium text-slate-700 border border-slate-200"
                           >
                             + Contribute
-                          </button>
+                          </button>}
 
                           {isExpanded ? (
                             <ChevronUp className="w-4 h-4 text-slate-400" />
