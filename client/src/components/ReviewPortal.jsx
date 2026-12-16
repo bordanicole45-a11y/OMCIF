@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Clock3, ShieldCheck } from 'lucide-react';
 
-export default function ReviewPortal({token, member, onChange, logout}) {
+export default function ReviewPortal({token, member, onChange, logout, onExpired}) {
   const frame = useRef(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -11,7 +11,7 @@ export default function ReviewPortal({token, member, onChange, logout}) {
   const admin = member.isAdmin;
   const pending = member.review === 'pending';
   const rejected = member.review === 'rejected';
-  const headers = {Authorization: 'Bearer ' + token};
+  const headers = !token ? {} : {Authorization: 'Bearer ' + token};
 
   useEffect(() => {
     let active = true;
@@ -22,6 +22,7 @@ export default function ReviewPortal({token, member, onChange, logout}) {
     async function refresh() {
       try {
         const res = await fetch(admin ? '/api/reviews' : '/api/portfolio', {headers});
+        if (res.status === 401 && onExpired) return onExpired();
         if (!res.ok) throw Error();
         const data = await res.json();
         if (!active) return;
@@ -34,7 +35,7 @@ export default function ReviewPortal({token, member, onChange, logout}) {
     }
     window.addEventListener('message', receive);
     if (admin || pending) refresh();
-    const timer = setInterval(refresh, 5000);
+    const timer = setInterval(() => { if (!document.hidden) refresh(); }, 15000);
     return () => {
       active = false;
       clearInterval(timer);
@@ -49,6 +50,7 @@ export default function ReviewPortal({token, member, onChange, logout}) {
         method:'POST', headers:{...headers,'Content-Type':'application/json'},
         body:JSON.stringify({id,status,request})
       });
+      if (response.status === 401 && onExpired) return onExpired();
       if (!response.ok) throw Error();
       if (admin) {
         setNotice('Sample access ' + status + ' for ' + items.find(item => item.id === id)?.fullName + '.');

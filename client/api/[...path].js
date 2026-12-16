@@ -1,3 +1,4 @@
+import { gate, reviewService } from '../reviews.js';
 import crypto from 'node:crypto';
 
 const sessions = globalThis.__omcifSessions || (globalThis.__omcifSessions = new Map());
@@ -37,7 +38,7 @@ function getMember(req, db) {
   return memberId ? db.members.find((member) => member.id === memberId) : null;
 }
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
   const rawPath = req.query?.path;
   const route = Array.isArray(rawPath)
     ? rawPath.join('/')
@@ -45,18 +46,20 @@ export default function handler(req, res) {
   const db = readDb();
   res.setHeader('Content-Type', 'application/json');
 
+  res.setHeader('Cache-Control','private, no-store');
+  if (route === 'reviews') return reviewService(req,res,db.members,getMember(req,db));
   if (req.method === 'POST' && route === 'login') {
     const { username, password } = req.body || {};
     const member = db.members.find((item) => item.username.toLowerCase() === String(username || '').trim().toLowerCase() && item.password === password);
     if (!member) return res.status(401).json({ error: 'Invalid member login credentials.' });
     const token = crypto.randomBytes(24).toString('hex');
     sessions.set(token, member.id);
-    return res.status(200).json({ token, member: sanitizeMember(member) });
+    return res.status(200).json({ token, member: await gate(sanitizeMember(member)) });
   }
 
   const member = getMember(req, db);
   if (!member) return res.status(401).json({ error: 'Session expired or invalid. Please log in again.' });
-  if (req.method === 'GET' && route === 'portfolio') return res.status(200).json({ member: sanitizeMember(member) });
+  if (req.method === 'GET' && route === 'portfolio') return res.status(200).json({ member: await gate(sanitizeMember(member)) });
   if (req.method === 'POST' && route === 'logout') {
     sessions.delete((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
     return res.status(200).json({ ok: true });
