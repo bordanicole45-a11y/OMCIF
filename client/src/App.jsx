@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { LogOut, ChevronDown, ChevronUp, X, Sparkles, UserCircle } from 'lucide-react';
 import LoginView from './components/LoginView.jsx';
 import PortfolioCharts from './components/PortfolioCharts.jsx';
@@ -13,6 +13,7 @@ export default function App() {
   const [expandedId, setExpandedId] = useState(null);
   const [showNgoDetails, setShowNgoDetails] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const profileButtonRef = useRef(null);
   const [profileImageIndex, setProfileImageIndex] = useState(0);
   const [contributeTarget, setContributeTarget] = useState(null);
   const [contributeAmount, setContributeAmount] = useState('');
@@ -54,6 +55,7 @@ export default function App() {
     localStorage.removeItem('omcif_token');
     setToken('');
     setMember(null);
+    setShowProfile(false);
   }
 
   async function handleContribute(e) {
@@ -90,16 +92,16 @@ export default function App() {
     <div className="min-h-screen text-slate-900">
       {/* Minimal Top Bar */}
       <header className="glass-surface-strong sticky top-0 z-20 border-x-0 border-t-0">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 py-3.5 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-6">
             <div className="flex items-center gap-2.5">
               <span className="grid h-8 w-8 place-items-center rounded-xl bg-slate-950 text-xs font-black text-white shadow-lg shadow-slate-900/20">O</span>
-              <span className="text-sm font-black tracking-[0.22em] text-slate-900 uppercase">OMCIF</span>
+              <span className="text-sm font-black tracking-wide text-slate-900 uppercase sm:tracking-[0.22em]">OMCIF</span>
             </div>
             <nav className="flex items-center gap-1">
               <button
                 onClick={() => setActiveTab('portfolio')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                className={`px-2 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                   activeTab === 'portfolio'
                     ? 'bg-slate-950 text-white shadow-md shadow-slate-900/15'
                     : 'text-slate-500 hover:text-slate-900'
@@ -109,7 +111,7 @@ export default function App() {
               </button>
               <button
                 onClick={() => setActiveTab('governance')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                className={`px-2 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                   activeTab === 'governance'
                     ? 'bg-slate-950 text-white shadow-md shadow-slate-900/15'
                     : 'text-slate-500 hover:text-slate-900'
@@ -120,20 +122,66 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="relative flex items-center gap-3">
-            <button type="button" onClick={() => setShowProfile((open) => !open)} className="hidden sm:flex items-center gap-2 rounded-xl border border-white/80 bg-white/55 px-3 py-2 text-left shadow-sm hover:bg-white/85">
-              <span className="relative h-9 w-9 overflow-hidden rounded-xl bg-slate-950 shadow-sm"><img src={PROFILE_IMAGES[profileImageIndex]} alt="Carmen Marie Deyarmond" className="h-full w-full object-cover object-top transition-opacity duration-700" /></span>
-              <span><span className="block text-xs font-semibold text-slate-900">{member.fullName}</span><span className="block text-[10px] text-slate-500">{member.role}</span></span>
+          <div
+            className="relative flex shrink-0 items-center gap-3"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && showProfile) {
+                setShowProfile(false);
+                profileButtonRef.current?.focus();
+              }
+            }}
+          >
+            <button
+              ref={profileButtonRef}
+              type="button"
+              aria-label="Member profile"
+              aria-expanded={showProfile}
+              aria-controls="member-profile-panel"
+              onClick={() => setShowProfile((open) => !open)}
+              className="flex h-11 w-11 items-center justify-center gap-2 rounded-xl border border-white/80 bg-white/55 text-left shadow-sm hover:bg-white/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 sm:h-auto sm:w-auto sm:px-3 sm:py-2"
+            >
+              <UserCircle aria-hidden="true" className="h-5 w-5 text-slate-700 sm:hidden" />
+              <span className="relative hidden h-9 w-9 overflow-hidden rounded-xl bg-slate-950 shadow-sm sm:block">
+                <img src={PROFILE_IMAGES[profileImageIndex]} alt="" className="h-full w-full object-cover object-top transition-opacity duration-700" />
+              </span>
+              <span className="hidden max-w-36 sm:block lg:max-w-none">
+                <span className="block truncate text-xs font-semibold text-slate-900">{member.fullName}</span>
+                <span className="block truncate text-[10px] text-slate-500">{member.role}</span>
+              </span>
             </button>
-            <div className="sm:hidden"><UserCircle className="w-5 h-5 text-slate-700" /></div>
-            {showProfile && <div className="absolute right-0 top-12 z-30 w-72 overflow-hidden rounded-2xl border border-white/90 bg-white/95 shadow-2xl backdrop-blur-xl"><img src={PROFILE_IMAGES[profileImageIndex]} alt="Carmen Marie Deyarmond" className="h-32 w-full object-cover object-top grayscale" /><div className="p-4"><div className="border-b border-slate-100 pb-4"><p className="text-sm font-semibold text-slate-950">{member.fullName}</p><p className="text-xs text-slate-500 mt-1">{member.role}</p></div><div className="grid grid-cols-2 gap-3 py-4"><div><p className="text-[10px] uppercase tracking-wider text-slate-400">Risk profile</p><p className="text-xs font-semibold text-slate-800 mt-1">{member.riskProfile}</p></div><div><p className="text-[10px] uppercase tracking-wider text-slate-400">Holdings</p><p className="text-xs font-semibold text-slate-800 mt-1">{member.investments.length} positions</p></div></div><button type="button" onClick={handleLogout} className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-950 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700"><LogOut className="w-3.5 h-3.5" /> Sign out</button></div></div>}
-            <div className="hidden sm:block text-right">
+            <div id="member-profile-panel" hidden={!showProfile} className="absolute right-0 top-full z-30 mt-2 w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-white/90 bg-white/95 shadow-2xl backdrop-blur-xl">
+              {showProfile && (
+                <>
+                  <img src={PROFILE_IMAGES[profileImageIndex]} alt="" className="h-32 w-full object-cover object-top grayscale" />
+                  <div className="p-4">
+                    <div className="border-b border-slate-100 pb-4">
+                      <p className="text-sm font-semibold text-slate-950">{member.fullName}</p>
+                      <p className="mt-1 text-xs text-slate-500">{member.role}</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 py-4">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wider text-slate-400">Risk profile</p>
+                        <p className="mt-1 text-xs font-semibold text-slate-800">{member.riskProfile}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wider text-slate-400">Holdings</p>
+                        <p className="mt-1 text-xs font-semibold text-slate-800">{member.investments.length} positions</p>
+                      </div>
+                    </div>
+                    <button type="button" onClick={handleLogout} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700">
+                      <LogOut aria-hidden="true" className="h-3.5 w-3.5" /> Sign out
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+            <div className="hidden lg:block text-right">
               <div className="text-xs font-medium text-slate-900">{member.fullName}</div>
               <div className="text-[11px] text-slate-500">{member.role}</div>
             </div>
             <button
               onClick={handleLogout}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/80 border border-white/70 shadow-sm"
+              className="hidden sm:flex items-center gap-1.5 whitespace-nowrap px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/80 border border-white/70 shadow-sm"
             >
               <LogOut className="w-3.5 h-3.5" />
               Sign out
