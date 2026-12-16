@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Thomas | OMCIF member demo</title>
+<title>OMCIF | Portfolio preview</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#edf3f0;color:#142c2a;font:16px/1.55 system-ui,sans-serif}
@@ -88,17 +88,19 @@ details p,.event p{margin:6px 0;font-size:14px}
 #summary button{width:100%;margin-top:14px}
 .event strong{font-variant-numeric:tabular-nums}
 @media(max-width:400px){#views button{font-size:12px}section{padding:18px}}
+.disclosure{max-width:none;margin:0 0 20px;line-height:1.55;color:#264d44;background:#fff9;padding:14px 18px;border-left:3px solid #16785e;border-radius:0 12px 12px 0}
 </style>
 </head>
 <body>
 <main>
-<header><strong>OMCIF</strong><small>Interactive demo</small></header>
+<header><strong>OMCIF</strong><small>Portfolio preview</small></header>
+<aside class="disclosure">This account and its balances are fictional. You control both sides of the review in this browser. No identity check takes place.</aside>
 <article>
-<div class="hero"><small id="role"></small><h1 id="title" tabindex="-1"></h1><ol id="steps" aria-label="Demo progress"></ol></div>
+<div class="hero"><small id="role"></small><h1 id="title" tabindex="-1"></h1><ol id="steps" aria-label="Access progress"></ol></div>
 <section id="panel" aria-live="polite"></section>
 </article>
-<footer><a href="/">Member sign-in</a><button id="reset">Reset demo</button></footer>
-<aside>Fictional account. No real ID, money or account access is involved. Review decisions apply only to this browser.</aside>
+<footer><a href="/">Member sign-in</a><button id="reset">Start over</button></footer>
+
 </main>
 <script>
 const key = 'omcif.thomas.demo.v1'
@@ -110,8 +112,8 @@ let signedIn = false
 let view = 'Overview'
 const views = ['Overview','Holdings','Activity','Profile']
 const positions = [
-  {name:'Sample fund',value:6000,cost:5500,description:'A fictional mix of shares and bonds. The sample price rose from $55 to $60 across 100 units.'},
-  {name:'Sample reserve',value:4000,cost:4000,description:'The remaining allocation is held as simulated cash. Its value stays flat in this example.'}
+  {name:'Balanced fund',value:6000,cost:5500,description:'A fictional mix of shares and bonds. The unit price rose from $55 to $60 across 100 units.'},
+  {name:'Cash reserve',value:4000,cost:4000,description:'The remaining allocation is held as simulated cash. Its value stays flat in this example.'}
 ]
 const money = value => value.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
 const total = positions.reduce((sum,item)=>sum+item.value,0)
@@ -120,8 +122,8 @@ function dashboard(){
   const buttons = views.map(name=>'<button data-action="'+name+'" aria-pressed="'+(name===view)+'">'+name+'</button>').join('')
   let body
   if(view==='Overview'){
-    body = '<small>Sample balance · Fictional USD</small><div class="balance">'+money(total)+'</div>'+
-      '<strong>+'+money(total-basis)+' · '+((total/basis-1)*100).toFixed(2)+'% over six sample months</strong>'+
+    body = '<small>Illustrative balance · USD</small><div class="balance">'+money(total)+'</div>'+
+      '<strong>+'+money(total-basis)+' · '+((total/basis-1)*100).toFixed(2)+'% over six months</strong>'+
       '<svg class="chart" viewBox="0 0 360 112" preserveAspectRatio="none" role="img" aria-label="Illustrative balance from January to June, rising from 9500 to 10000 dollars">'+
       '<defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#16a382" stop-opacity=".26"/><stop offset="1" stop-color="#16a382" stop-opacity="0"/></linearGradient></defs>'+
       '<path d="M0 94H360M0 52H360M0 10H360" stroke="#dae6e1" stroke-dasharray="4 4"/>'+
@@ -131,18 +133,18 @@ function dashboard(){
       '<h2>Allocation</h2><div class="bar"></div>'+positions.map(item=>'<div class="row"><span>'+item.name+' · '+item.value/total*100+'%</span><strong>'+money(item.value)+'</strong></div>').join('')+
       '<button data-action="Holdings">Explore holdings →</button>'
   } else if(view==='Holdings'){
-    body = '<h2>Sample holdings</h2><p>Select a position for its cost and change in value.</p>'+
+    body = '<h2>Holdings</h2><p>Select a position for its cost and change in value.</p>'+
       positions.map(item=>'<details><summary><strong>'+money(item.value)+'</strong>'+item.name+'</summary><p>'+item.description+'</p><div class="row">Initial cost <strong>'+money(item.cost)+'</strong></div><div class="row">Change <strong>'+money(item.value-item.cost)+'</strong></div></details>').join('')+
-      '<div class="row">Total sample value <strong>'+money(total)+'</strong></div>'
+      '<div class="row">Total value <strong>'+money(total)+'</strong></div>'
   } else if(view==='Activity'){
     body = '<h2>Illustrative activity</h2><p>How the fictional balance changed.</p>'+
-      '<div class="event"><small>June · Valuation</small><div class="row">Fund growth <strong>+$500</strong></div><p>Sample portfolio reaches $10,000.</p></div>'+
+      '<div class="event"><small>June · Valuation</small><div class="row">Fund growth <strong>+$500</strong></div><p>Portfolio reaches $10,000.</p></div>'+
       '<div class="event"><small>January · Allocation</small><p>$5,500 assigned to the fund and $4,000 to the reserve.</p></div>'+
       '<div class="event"><small>January · Opening balance</small><div class="row">Starting amount <strong>$9,500</strong></div></div>'
   } else {
-    body = '<h2>Demo profile</h2><div class="sample"><small>Fictional member</small><strong>Thomas Example</strong>DEMO-0002</div>'+
-      '<div class="row">Shared username <strong>marie d</strong></div><div class="row">Demo review <strong>Approved</strong></div>'+
-      '<p>Sign out to keep your progress on this browser. Reset demo starts a new walkthrough.</p>'
+    body = '<h2>Member profile</h2><div class="sample"><small>Fictional member</small><strong>Thomas Example</strong>EXAMPLE-02</div>'+
+      '<div class="row">Shared username <strong>marie d</strong></div><div class="row">Review in this browser <strong>Approved</strong></div>'+
+      '<p>Sign out to keep your progress on this browser. Choose Start over to clear your progress.</p>'
   }
   return '<nav aria-label="Portfolio sections" id="views">'+buttons+'</nav><div id="summary">'+body+'</div>'
 }
@@ -151,14 +153,14 @@ function render() {
   el('steps').innerHTML = ['Sign in','ID','Review','Portfolio'].map((label,i) =>
     '<li' + (i === step ? ' aria-current="step"' : '') + '><span>' + (i < step ? '✓' : i+1) + '</span>' + label + '</li>'
   ).join('')
-  el('role').textContent = reviewing ? 'Reviewer simulation' : 'Member demo · Thomas Example'
+  el('role').textContent = reviewing ? 'Reviewer view · Local decision' : 'Member · Thomas Example'
   if (!signedIn) {
     el('title').textContent = 'Explore the member portal'
-    el('panel').innerHTML = '<h2>Demo sign-in</h2><p>Use the public sample code <strong>55004</strong> to try the review process as Thomas Example.</p><form id="login" autocomplete="off"><label>Demo username<input id="user" readonly value="marie d"></label><label>Demo access code<input id="code" required autocomplete="off" inputmode="numeric" maxlength="5" placeholder="•••••"></label><p role="alert" id="error"></p><button class="primary">Sign in to the demo</button></form>'
+    el('panel').innerHTML = '<h2>Member sign-in</h2><p>Use the shared access code <strong>55004</strong> to try the review process as Thomas Example.</p><form id="login" autocomplete="off"><label>Shared username<input id="user" readonly value="marie d"></label><label>Access code<input id="code" required autocomplete="off" inputmode="numeric" maxlength="5" placeholder="•••••"></label><p role="alert" id="error"></p><button class="primary">Continue</button></form>'
     el('login').onsubmit = event => {
       event.preventDefault()
       if (el('user').value.trim().toLowerCase() !== 'marie d' || el('code').value !== '55004') {
-        el('error').textContent = 'Use the sample code 55004.'; el('code').focus()
+        el('error').textContent = 'Use the shared code 55004.'; el('code').focus()
         return
       }
       signedIn = true
@@ -170,10 +172,10 @@ function render() {
   const page = reviewing ? 'review' : state
   const pages = {
 
-    required: ['Welcome, Thomas', '<h2>Request demo access</h2><div class="sample"><small>Fictional ID · Sample only</small><strong>Thomas Example</strong>DEMO-0002</div><p>Submit the fictional ID, then switch to the reviewer view to try an approval or rejection.</p><button class="primary" data-action="send">Submit sample ID</button>'],
-    pending: ['Awaiting review', '<h2>Request received</h2><p>The sample portfolio stays closed until a decision is made. Switch views to try the reviewer controls.</p><button class="primary" data-action="review">Open reviewer simulation</button>'],
-    review: ['Pending requests · 1', '<div class="sample"><small>Sample ID · DEMO-0002</small><strong>Thomas Example</strong>Demo portfolio access</div><div class="row"><button data-action="reject">Reject</button><button class="primary" data-action="approve">Approve</button></div><p><button data-action="return">Back to member view</button></p>'],
-    rejected: ['Request declined', '<p>The sample request was rejected. You can try the walkthrough again.</p><button class="primary" data-action="enter">Try again</button>'],
+    required: ['Welcome, Thomas', '<h2>Request portfolio access</h2><div class="sample"><small>Fictional identity</small><strong>Thomas Example</strong>EXAMPLE-02</div><p>Use the profile above to create a request, then switch to the reviewer view to decide it.</p><button class="primary" data-action="send">Create request</button>'],
+    pending: ['Awaiting review', '<h2>Request saved in this browser</h2><p>Switch to the reviewer view to approve or decline this request yourself.</p><button class="primary" data-action="review">Switch to reviewer view</button>'],
+    review: ['Pending requests · 1', '<div class="sample"><small>Fictional ID · EXAMPLE-02</small><strong>Thomas Example</strong>Portfolio access</div><div class="row"><button data-action="reject">Reject</button><button class="primary" data-action="approve">Approve</button></div><p><button data-action="return">Back to member view</button></p>'],
+    rejected: ['Request declined', '<p>You declined this request in the reviewer view. You can submit a new request.</p><button class="primary" data-action="enter">Try again</button>'],
     approved: ['Welcome back, Thomas', page === 'approved' ? dashboard() : '']
   }
   el('title').textContent = pages[page][0]
