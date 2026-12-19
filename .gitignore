@@ -13,3 +13,4 @@ server/data/demo-reviews.json*
 
 server/data/preview-member.local.json
 server/data/legacy-member.local.json
+server/data/committee-member.local.json

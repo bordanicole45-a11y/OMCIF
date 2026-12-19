@@ -22,6 +22,11 @@ function loginMembers() {
     if (fs.existsSync(legacy)) members.push(JSON.parse(fs.readFileSync(legacy,"utf8")));
     const file = path.join(__dirname,'data','preview-member.local.json');
     if (fs.existsSync(file)) members.push(JSON.parse(fs.readFileSync(file,'utf8')));
+    const committee = path.join(__dirname, 'data', 'committee-member.local.json');
+    if (fs.existsSync(committee)) {
+      const {username, fullName, salt, hash} = JSON.parse(fs.readFileSync(committee, 'utf8'));
+      members.push({id:'LOCAL-COMMITTEE', username, fullName, salt, hash, role:'Committee Member'});
+    }
   }
   return members;
 }
@@ -39,6 +44,7 @@ const adminId = 'MEM-0001';
 const reviewPath = path.join(__dirname, 'data', 'demo-reviews.json');
 const reviews = fs.existsSync(reviewPath) ? JSON.parse(fs.readFileSync(reviewPath,'utf8')) : {};
 function reviewState(id) {
+  if (id === 'LOCAL-COMMITTEE' && process.env.NODE_ENV !== 'production') return 'approved';
   return reviews[id]?.status || 'required';
 }
 
@@ -51,7 +57,7 @@ function sanitizeMember(member) {
   if (!isAdmin) {
     const {investments, deductions, performanceHistory, distributionsYTD, riskProfile} =
       readDb().members.find(m => m.id === adminId);
-    member = {id:member.id, fullName:member.fullName, role:'Member', sharedPreview:true,
+    member = {id:member.id, fullName:member.fullName, role:member.id === 'LOCAL-COMMITTEE' ? 'Committee Member' : 'Member', sharedPreview:true,
       investments, deductions, performanceHistory, distributionsYTD, riskProfile};
   }
   member = {...member, isAdmin, review:isAdmin ? null : 'approved'};
@@ -138,12 +144,13 @@ app.get('/api/health', (req, res) => {
 
 app.post('/api/login', (req, res) => {
   const { username, password } = req.body || {};
-  if (!username || !password) {
+  if (typeof username !== 'string' || typeof password !== 'string' || !username || !password) {
     return res.status(400).json({ error: 'Username and password are required.' });
   }
 
   const member = loginMembers().find(
-    (m) => m.username.toLowerCase() === username.trim().toLowerCase() && m.password === password
+    (m) => m.username.toLowerCase() === username.trim().toLowerCase() &&
+      (m.hash ? crypto.timingSafeEqual(crypto.scryptSync(password, m.salt, 64), Buffer.from(m.hash, 'hex')) : m.password === password)
   );
 
   if (!member) {

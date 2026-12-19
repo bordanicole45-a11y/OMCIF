@@ -1,5 +1,19 @@
 import { gate, reviewService } from '../reviews.js';
 import crypto from 'node:crypto';
+import { promisify } from 'node:util';
+
+const derive = promisify(crypto.scrypt);
+const viewerId = 'committee-viewer';
+
+function viewerProfile(db) {
+  const { investments, deductions, distributionsYTD, performanceHistory, summary, riskProfile } =
+    sanitizeMember(db.members[0]);
+  return {
+    id: viewerId, fullName: 'Marie D', role: 'Committee Member',
+    sharedPreview: true, isAdmin: false, review: 'approved',
+    investments, deductions, distributionsYTD, performanceHistory, summary, riskProfile
+  };
+}
 
 const sessions = globalThis.__omcifSessions || (globalThis.__omcifSessions = new Map());
 
@@ -47,9 +61,38 @@ export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
 
   res.setHeader('Cache-Control','private, no-store');
+  const verifier = process.env.COMMITTEE_VIEWER_HASH || '';
+  const bearer = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  const session = sessions.get(bearer);
+  if (session?.id === viewerId) {
+    if (req.method === 'POST' && route === 'logout') {
+      sessions.delete(bearer);
+      return res.status(200).json({ ok: true });
+    }
+    if (!verifier || session.expires <= Date.now()) {
+      sessions.delete(bearer);
+      return res.status(401).json({ error: 'Session expired.' });
+    }
+    if (req.method === 'GET' && route === 'portfolio') {
+      return res.status(200).json({ member: viewerProfile(db) });
+    }
+    return res.status(403).json({ error: 'Read-only access.' });
+  }
   if (route === 'reviews') return reviewService(req,res,db.members,getMember(req,db));
   if (req.method === 'POST' && route === 'login') {
     const { username, password } = req.body || {};
+    if (String(username).trim().toLowerCase() === 'marie d' &&
+        /^[a-f0-9]{32}:[a-f0-9]{128}$/.test(verifier) &&
+        typeof password === 'string' && password.length <= 128) {
+      const [salt, hash] = verifier.split(':');
+      const digest = await derive(password, salt, 64);
+      if (!crypto.timingSafeEqual(digest, Buffer.from(hash, 'hex'))) {
+        return res.status(401).json({ error: 'Invalid member login credentials.' });
+      }
+      const token = crypto.randomBytes(32).toString('hex');
+      sessions.set(token, { id: viewerId, expires: Date.now() + 3600000 });
+      return res.status(200).json({ token, member: viewerProfile(db) });
+    }
     const member = db.members.find((item) => item.username.toLowerCase() === String(username || '').trim().toLowerCase() && item.password === password);
     if (!member) return res.status(401).json({ error: 'Invalid member login credentials.' });
     const token = crypto.randomBytes(24).toString('hex');
