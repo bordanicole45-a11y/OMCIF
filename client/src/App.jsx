@@ -147,8 +147,9 @@ export default function App() {
   }
 
   const { summary } = member;
-  const hasPortrait = member.id === 'MEM-0001';
-  const displayName = hasPortrait ? 'Carmen Marie Deyarmond' : member.fullName;
+  const isChair = member.id === 'MEM-0001';
+  const hasPortrait = isChair || member.id === 'committee-viewer' || member.id === 'LOCAL-COMMITTEE';
+  const displayName = isChair ? 'Carmen Marie Deyarmond' : member.fullName;
   const portrait = (
     <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-slate-800 text-white">
       {hasPortrait ? <img src="/carmen-portrait-1.jpg" alt="" className="h-full w-full object-cover object-[50%_28%] absolute inset-0" /> : <UserCircle size="50%" />}
