@@ -293,9 +293,6 @@ export default function LoginView({ onLogin }) {
               <h2 className="text-3xl font-bold tracking-tight text-slate-900">
                 Member sign-in
               </h2>
-              <p className="text-sm text-slate-500">
-                Fictional portfolio preview. Use only sample credentials.
-              </p>
             </div>
 
             <form autoComplete="off" onSubmit={handleSubmit} className="space-y-4">
