@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import ReviewPortal from './ReviewPortal.jsx'
 
 export default function AdminPortal(){
-  const [mode,setMode]=useState('loading')
+  const [mode,setMode]=useState('login')
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
   async function request(action, data={}){
@@ -22,7 +22,11 @@ export default function AdminPortal(){
     }catch{setError('Could not reach the review service. Refresh to retry.')}
     finally{setBusy(false)}
   }
-  useEffect(()=>{request()},[])
+  useEffect(()=>{
+    const reset = event => { if (event.persisted) window.location.reload() }
+    window.addEventListener('pageshow',reset)
+    return () => window.removeEventListener('pageshow',reset)
+  },[])
   return <main className="mx-auto max-w-4xl px-4 py-8 sm:py-14">
     <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
       <a href="/"><img className="w-40" src="/omniflow-emerald.png" alt="Omniflow member portal"/></a>
@@ -38,9 +42,9 @@ export default function AdminPortal(){
         <h2 className="text-xl font-bold">Administrator sign-in</h2>
         {mode==='loading' && <p>Checking access…</p>}
         {mode==='locked' && <p className="mt-3">Administrator setup is pending. The queue is locked until a private account is configured.</p>}
-        {mode==='login' && <form className="mt-5 space-y-5" onSubmit={e=>{e.preventDefault();request('login',Object.fromEntries(new FormData(e.currentTarget)))}}>
-          <label className="block">Admin username<input autoComplete="username" className="mt-2 block w-full rounded-xl border p-3" name="username" required/></label>
-          <label className="block">Password<input autoComplete="current-password" className="mt-2 block w-full rounded-xl border p-3" name="password" type="password" required/></label>
+        {mode==='login' && <form autoComplete="off" className="mt-5 space-y-5" onSubmit={e=>{e.preventDefault();request('login',Object.fromEntries(new FormData(e.currentTarget)))}}>
+          <label className="block">Admin username<input autoComplete="off" className="mt-2 block w-full rounded-xl border p-3" name="username" required/></label>
+          <label className="block">Password<input autoComplete="off" className="mt-2 block w-full rounded-xl border p-3" name="password" type="password" required/></label>
           <button disabled={busy} className="rounded-xl bg-emerald-900 px-6 py-3 font-bold text-white">Open review queue</button>
         </form>}
       </section>}

@@ -298,7 +298,7 @@ export default function LoginView({ onLogin }) {
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form autoComplete="off" onSubmit={handleSubmit} className="space-y-4">
               {error && (
                 <div role="alert" className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
                   {error}
@@ -311,7 +311,7 @@ export default function LoginView({ onLogin }) {
                 </label>
                 <input
                   type="text"
-                  id="username" value={username}
+                  id="username" autoComplete="off" value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Enter username"
                   required
@@ -325,7 +325,7 @@ export default function LoginView({ onLogin }) {
                 </label>
                 <input
                   type="password"
-                  id="password" value={password}
+                  id="password" autoComplete="off" value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"
                   required

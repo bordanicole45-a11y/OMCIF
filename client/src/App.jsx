@@ -29,10 +29,10 @@ function AdminLogin({ onLogin }) {
     finally { setBusy(false); }
   }
   return (
-    <form className="glass-surface-strong space-y-5 rounded-3xl p-7" onSubmit={submit}>
+    <form autoComplete="off" className="glass-surface-strong space-y-5 rounded-3xl p-7" onSubmit={submit}>
       <h2 className="text-xl font-bold">Admin sign-in</h2>
-      <label className="block font-medium">Username<input className="mt-2 block w-full rounded-xl border p-3" name="username" autoComplete="username" required /></label>
-      <label className="block font-medium">Password<input className="mt-2 block w-full rounded-xl border p-3" name="password" type="password" autoComplete="current-password" required /></label>
+      <label className="block font-medium">Username<input className="mt-2 block w-full rounded-xl border p-3" name="username" autoComplete="off" required /></label>
+      <label className="block font-medium">Password<input className="mt-2 block w-full rounded-xl border p-3" name="password" type="password" autoComplete="off" required /></label>
       {error && <p role="alert" className="text-rose-800">{error}</p>}
       <button disabled={busy} className="rounded-xl bg-emerald-900 px-6 py-3 font-bold text-white">{busy ? 'Signing in…' : 'Open review queue'}</button>
     </form>
@@ -40,7 +40,15 @@ function AdminLogin({ onLogin }) {
 }
 
 export default function App() {
-  const [token, setToken] = useState(() => sessionStorage.getItem('omcif_token') || '');
+  const [token, setToken] = useState('');
+  useEffect(() => {
+    sessionStorage.removeItem('omcif_token');
+    const resetRestoredPage = event => {
+      if (event.persisted) window.location.reload();
+    };
+    window.addEventListener('pageshow', resetRestoredPage);
+    return () => window.removeEventListener('pageshow', resetRestoredPage);
+  }, []);
   const [member, setMember] = useState(null);
   const [activeTab, setActiveTab] = useState('portfolio');
   const [expandedId, setExpandedId] = useState(null);
@@ -69,14 +77,12 @@ export default function App() {
       })
       .then((data) => setMember(data.member))
       .catch(() => {
-        sessionStorage.removeItem('omcif_token');
         setToken('');
         setMember(null);
       });
   }, [token]);
 
   function handleLogin(newToken, memberData) {
-    sessionStorage.setItem('omcif_token', newToken);
     setToken(newToken);
     setMember(memberData);
   }
@@ -86,7 +92,6 @@ export default function App() {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
     }).catch(() => {});
-    sessionStorage.removeItem('omcif_token');
     setToken('');
     setMember(null);
     profile.current?.close();
