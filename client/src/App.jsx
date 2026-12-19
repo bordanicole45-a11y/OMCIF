@@ -149,7 +149,8 @@ export default function App() {
   const { summary } = member;
   const isChair = member.id === 'MEM-0001';
   const hasPortrait = isChair || member.id === 'committee-viewer' || member.id === 'LOCAL-COMMITTEE';
-  const displayName = isChair ? 'Carmen Marie Deyarmond' : member.fullName;
+  const displayName = hasPortrait ? 'Carmen Marie Deyarmond' : member.fullName;
+  const profileRole = hasPortrait ? 'Committee Chair' : member.role;
   const portrait = (
     <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-slate-800 text-white">
       {hasPortrait ? <img src="/carmen-portrait-1.jpg" alt="" className="h-full w-full object-cover object-[50%_28%] absolute inset-0" /> : <UserCircle size="50%" />}
@@ -216,14 +217,14 @@ export default function App() {
               <div className="relative aspect-[5/4] overflow-hidden rounded-2xl">{portrait}</div>
               <h2 id="profile-name" className="mt-6 text-3xl font-bold tracking-tight">{displayName}</h2>
               <dl className="my-6">
-                {[['Role',member.role],['Risk profile',member.riskProfile],['Holdings',member.investments.length]].map(([label,value]) =>
+                {[['Role',profileRole],['Risk profile',member.riskProfile],['Holdings',member.investments.length]].map(([label,value]) =>
                   <div key={label} className="flex justify-between gap-5 border-b py-4 text-sm"><dt>{label}</dt><dd className="text-right font-bold">{value}</dd></div>)}
               </dl>
               <button onClick={handleLogout} className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-900 py-4 font-semibold text-white"><LogOut size={18}/> Sign out</button>
             </div>
           </div>
         </dialog>
-        {member.review === 'approved' && <p role="status" className="rounded-xl bg-emerald-950 px-5 py-3 font-semibold text-white">Welcome, {member.fullName}. Shared sample portfolio · Read only.</p>}
+        {member.review === 'approved' && <p role="status" className="rounded-xl bg-emerald-950 px-5 py-3 font-semibold text-white">{hasPortrait ? `Viewing ${displayName}’s portfolio` : `Welcome, ${displayName}. Shared sample portfolio`} · Read only.</p>}
         {activeTab === 'governance' ? (
           <GovernanceView />
         ) : (
