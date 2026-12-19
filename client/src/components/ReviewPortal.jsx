@@ -4,6 +4,8 @@ import { ArrowRight, Clock3, ShieldCheck } from 'lucide-react';
 export default function ReviewPortal({token, member, onChange, logout, onExpired}) {
   const sample = 'OMCIF SAMPLE | FICTIONAL SAMPLE ID | ALEX EXAMPLE | SAMPLE-0001';
   const [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState(false);
+  const [missing, setMissing] = useState(false);
   const [error, setError] = useState('');
   const [items, setItems] = useState(null);
   const [notice, setNotice] = useState('');
@@ -37,6 +39,10 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
   }, [token, member.review, admin]);
 
   async function submit(id, status, request) {
+    if (!admin && !selected) {
+      setMissing(true);
+      return;
+    }
     setBusy(true);
     try {
       const response = await fetch('/api/reviews', {
@@ -52,6 +58,7 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
       }
       else {
 
+        setSelected(false);
         onChange({...member,review:'pending'});
       }
       setError('');
@@ -114,13 +121,19 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
           ) : (
             <div className="space-y-5 p-4 sm:p-6">
               {rejected && <p role="status" className="rounded-xl bg-amber-50 p-4">Request declined. You can submit the sample again.</p>}
-              <h2 className="text-2xl font-bold">Review your sample ID</h2>
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-950">
-                <p className="text-xs font-bold uppercase tracking-widest">OMCIF · Fictional ID</p>
-                <p className="mt-6 text-xl font-semibold">Alex Example</p>
-                <p className="font-mono text-sm">SAMPLE-0001</p>
-              </div>
-              <p className="text-sm text-slate-600">This demo accepts only the sample above. No personal documents are needed.</p>
+              <h2 className="text-2xl font-bold">Select the sample ID</h2>
+              <label className="block cursor-pointer rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950">
+                <span className="block text-xs font-bold uppercase tracking-widest">OMCIF · Fictional ID</span>
+                <span className="mt-4 block text-xl font-semibold">Alex Example</span>
+                <span className="block font-mono text-sm">SAMPLE-0001</span>
+                <span className="mt-4 flex items-center gap-3 border-t border-emerald-200 pt-3 font-semibold">
+                  <input type="checkbox" className="h-5 w-5 accent-emerald-900" checked={selected} disabled={busy}
+                    aria-invalid={missing} aria-describedby={missing ? 'sample-error' : undefined}
+                    onChange={event => { setSelected(event.target.checked); setMissing(false); }} />
+                  Use this sample ID
+                </span>
+              </label>
+              {missing && <p id="sample-error" role="alert" className="rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">No ID selected. Select the sample ID above before submitting for review.</p>}
               <button disabled={busy} onClick={() => submit(member.id,'pending')} className={primary + ' flex w-full items-center justify-center gap-3'}>
                 {busy ? 'Submitting…' : 'Submit sample for review'} <ArrowRight size={18}/>
               </button>

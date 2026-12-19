@@ -17,6 +17,8 @@ process.env.BLOB_READ_WRITE_TOKEN='test'
 process.env.REVIEW_ADMIN_HASH=salt.toString('hex')+':'+scryptSync(password,salt,64,{N:32768,maxmem:67108864}).toString('hex')
 await call(null,401,user)
 await call({action:'login',username:'reviewer',password:'incorrect'},401)
+await call({id:user.id,status:'pending'},400,user)
+assert.equal(file,undefined)
 await call({id:user.id,status:'pending',sample,document:{}},400,user)
 await call({id:user.id,status:'pending',sample},200,user)
 const waiting=await gate(user,{summary:{}},storage)
