@@ -9,7 +9,7 @@ const PORT = process.env.PORT || 4000;
 const DB_PATH = path.join(__dirname, 'data', 'db.json');
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 
 // In-memory session store for hackathon demo
 const sessions = new Map();
@@ -115,7 +115,7 @@ function authMiddleware(req, res, next) {
 app.get('/api/reviews', authMiddleware, (req,res) => {
   if (req.memberId !== adminId) return res.sendStatus(403);
   const items = loginMembers().filter(m => reviewState(m.id) === 'pending')
-    .map(({id,fullName}) => ({id,fullName, request:reviews[id].request, sample:reviews[id].sample}));
+    .map(({id,fullName}) => ({id,fullName, request:reviews[id].request, document:reviews[id].document, sample:reviews[id].sample}));
   res.json(items);
 });
 
@@ -129,9 +129,15 @@ app.post('/api/reviews', authMiddleware, (req,res) => {
     if (id !== req.memberId || status !== 'pending') return res.sendStatus(403);
     if (!['required','rejected'].includes(reviewState(id))) return res.sendStatus(409);
   }
-  const sample = 'OMCIF SAMPLE | FICTIONAL SAMPLE ID | ALEX EXAMPLE | SAMPLE-0001';
-  if (!admin && req.body.sample !== sample) return res.sendStatus(400);
-  const entry = {status, request:crypto.randomUUID(), ...(!admin && {sample})};
+  let document;
+  if (!admin) {
+    const doc = req.body.document;
+    if (!doc || typeof doc.name !== 'string' || typeof doc.type !== 'string' || typeof doc.dataUrl !== 'string' || !doc.dataUrl.startsWith('data:') || doc.dataUrl.length > 8_000_000) {
+      return res.status(400).json({ error: 'Please upload a valid document (up to 5 MB).' });
+    }
+    document = { name: doc.name.slice(0, 200), type: doc.type.slice(0, 100), dataUrl: doc.dataUrl };
+  }
+  const entry = {status, request:crypto.randomUUID(), ...(!admin && {document})};
   fs.writeFileSync(reviewPath + '.tmp', JSON.stringify({...reviews,[id]:entry}));
   fs.renameSync(reviewPath + '.tmp', reviewPath);
   reviews[id] = entry;
