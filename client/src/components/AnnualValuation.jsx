@@ -36,8 +36,8 @@ export default function AnnualValuation({balance}) {
     <section className="lg:col-span-2 glass-surface rounded-2xl p-4 sm:p-6">
       <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Illustrative history · 2007–2026</p>
       <h3 className="mt-1 text-xl font-bold tracking-tight">Annual portfolio valuation</h3>
-      <p className="mt-1 text-sm text-slate-500">Illustrative December balances in USD. Historical values and events are fictional.</p>
-      <div className="mt-3 flex gap-2" role="group" aria-label="Fictional scenarios">
+      <p className="mt-1 text-sm text-slate-500">Illustrative December balances in USD.</p>
+      <div className="mt-3 flex gap-2" role="group" aria-label="Portfolio scenarios">
         {[true,false].map(mode => <button key={String(mode)} aria-pressed={varied===mode} onClick={()=>setVaried(mode)}
           className="rounded-full border px-4 py-2 text-sm font-semibold aria-pressed:bg-emerald-900 aria-pressed:text-white">
           {mode ? 'Variable' : 'Original'}

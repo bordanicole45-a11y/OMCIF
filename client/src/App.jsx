@@ -236,7 +236,7 @@ export default function App() {
           <>
             <section className="balance-banner">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">OMCIF · Fictional portfolio</p>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">OMCIF · Portfolio</p>
                 <h1 className="mt-5 text-base font-medium text-slate-300">Portfolio balance</h1>
                 <div className="flex flex-wrap items-baseline gap-3 mt-1">
                   <p className="text-3xl sm:text-4xl font-bold tabular-nums tracking-tight lg:text-5xl">

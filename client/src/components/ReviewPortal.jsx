@@ -48,7 +48,7 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
     try {
       const response = await fetch('/api/reviews', {
         method:'POST', headers:{...headers,'Content-Type':'application/json'},
-        body:JSON.stringify({id,status,request,...(!admin && ready ? {sample:'OMCIF SAMPLE | FICTIONAL SAMPLE ID | ALEX EXAMPLE | SAMPLE-0001'} : {})})
+        body:JSON.stringify({id,status,request,...(!admin && ready ? {sample:'OMCIF SAMPLE | SAMPLE ID | ALEX EXAMPLE | SAMPLE-0001'} : {})})
       });
       if (response.status === 401 && onExpired) return onExpired();
       if(response.status===503) return setError('Review requests are paused until the administrator finishes setup.');
@@ -73,13 +73,13 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
       <h2 className="text-xl font-bold">Pending requests · {items ? items.length : 'Loading…'}</h2>
       {notice && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-4 text-emerald-950">{notice}</p>}
       {alert}
-      <p className="my-3 text-sm text-slate-600">Decisions control sample portfolio access only. Only the built-in fictional ID is supported. No personal documents are collected.</p>
+      <p className="my-3 text-sm text-slate-600">Decisions control sample portfolio access only. Only the built-in sample ID is supported. No personal documents are collected.</p>
       {items?.length === 0 && <p>No requests pending.</p>}
       {items?.map(({id,fullName,request,sample}) => (
         <div key={request} className="flex flex-wrap items-center gap-3 border-t py-3">
           <div className="mr-auto min-w-0">
             <strong>{fullName}</strong>
-            {sample && <details className="mt-2"><summary className="cursor-pointer font-medium text-emerald-700">View fictional document</summary>
+            {sample && <details className="mt-2"><summary className="cursor-pointer font-medium text-emerald-700">View sample document</summary>
               <div className="my-3 rounded-xl border bg-emerald-50 p-4 text-sm text-emerald-900">{sample}</div>
             </details>}
           </div>
