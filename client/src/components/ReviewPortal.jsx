@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Clock3, FileText, ShieldCheck, Upload } from 'lucide-react';
+import { ArrowRight, Clock3, ShieldCheck } from 'lucide-react';
 
 export default function ReviewPortal({token, member, onChange, logout, onExpired}) {
-  const [doc, setDoc] = useState(null);
+  const sample = 'OMCIF SAMPLE | FICTIONAL SAMPLE ID | ALEX EXAMPLE | SAMPLE-0001';
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [items, setItems] = useState(null);
@@ -36,29 +36,12 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
     };
   }, [token, member.review, admin]);
 
-  function handleFileChange(event) {
-    const file = event.target.files?.[0];
-    if (!file) return setDoc(null);
-    if (file.size > 5 * 1024 * 1024) {
-      setDoc(null);
-      return setError('File is too large. Please upload a document under 5 MB.');
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      setError('');
-      setDoc({ name: file.name, type: file.type || 'application/octet-stream', dataUrl: reader.result });
-    };
-    reader.onerror = () => setError('Could not read the selected file.');
-    reader.readAsDataURL(file);
-  }
-
   async function submit(id, status, request) {
-    if (!admin && !doc) return setError('Please select a valid document to upload.');
     setBusy(true);
     try {
       const response = await fetch('/api/reviews', {
         method:'POST', headers:{...headers,'Content-Type':'application/json'},
-        body:JSON.stringify({id,status,request,...(!admin ? {document: doc} : {})})
+        body:JSON.stringify({id,status,request,...(!admin ? {sample} : {})})
       });
       if (response.status === 401 && onExpired) return onExpired();
       if(response.status===503) return setError('Review requests are paused until the administrator finishes setup.');
@@ -68,7 +51,7 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
         setItems(list => list.filter(item => item.id !== id));
       }
       else {
-        setDoc(null);
+
         onChange({...member,review:'pending'});
       }
       setError('');
@@ -83,22 +66,13 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
       <h2 className="text-xl font-bold">Pending requests · {items ? items.length : 'Loading…'}</h2>
       {notice && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-4 text-emerald-950">{notice}</p>}
       {alert}
-      <p className="my-3 text-sm text-slate-600">Review uploaded verification documents to approve or reject portfolio access.</p>
+      <p className="my-3 text-sm text-slate-600">Review fictional sample IDs for read-only portfolio access.</p>
       {items?.length === 0 && <p>No requests pending.</p>}
-      {items?.map(({id,fullName,request,document: doc,sample}) => (
+      {items?.map(({id,fullName,request,sample}) => (
         <div key={request} className="flex flex-wrap items-center gap-3 border-t py-3">
           <div className="mr-auto min-w-0">
             <strong>{fullName}</strong>
-            {doc && <details className="mt-2"><summary className="cursor-pointer font-medium text-emerald-700">View uploaded document ({doc.name})</summary>
-              <div className="my-3 rounded-xl border bg-slate-50 p-4 text-sm text-slate-800">
-                {doc.type?.startsWith('image/') ? (
-                  <img src={doc.dataUrl} alt={doc.name} className="max-h-72 rounded-lg border object-contain" />
-                ) : (
-                  <a href={doc.dataUrl} download={doc.name} className="font-semibold text-emerald-800 underline">Download {doc.name}</a>
-                )}
-              </div>
-            </details>}
-            {!doc && sample && <details className="mt-2"><summary className="cursor-pointer font-medium text-emerald-700">View sample document</summary>
+            {sample && <details className="mt-2"><summary className="cursor-pointer font-medium text-emerald-700">View sample document</summary>
               <div className="my-3 rounded-xl border bg-emerald-50 p-4 text-sm text-emerald-900">{sample}</div>
             </details>}
           </div>
@@ -119,10 +93,10 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
         <aside className="bg-gradient-to-br from-emerald-950 to-slate-950 p-7 text-white md:p-10">
           <ShieldCheck size={36} className="mb-6 text-emerald-300"/>
           <p className="text-xs font-bold uppercase tracking-widest text-emerald-200">Verification</p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight">Welcome, {member.fullName}</h1>
-          <p className="mt-4 text-sm leading-6 text-slate-200">Upload a valid document to verify your account and unlock full portfolio access.</p>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight">Portfolio access</h1>
+          <p className="mt-4 text-sm leading-6 text-slate-200">Submit the fictional ID supplied here. An administrator will review your request for read-only access to the demo portfolio.</p>
           <ol className="mt-8 space-y-4 border-t border-white/20 pt-6 text-sm font-semibold">
-            {['Upload document','Admin review','Portfolio'].map((label,i) => (
+            {['Sample ID','Admin review','Portfolio'].map((label,i) => (
               <li key={label} aria-current={i === Number(pending) ? 'step' : undefined} className="flex items-center gap-3 text-slate-300 aria-[current=step]:text-emerald-200">
                 <span className="rounded-full border border-current px-2 py-1 text-xs">0{i+1}</span>{label}
               </li>
@@ -139,30 +113,16 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
             </div>
           ) : (
             <div className="space-y-5 p-4 sm:p-6">
-              {rejected && <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950">Verification declined. Please upload a valid document to request another review.</p>}
-              <div>
-                <h2 className="text-2xl font-bold tracking-tight text-slate-900">Document verification</h2>
-                <p className="mt-1 text-sm text-slate-600">Upload a valid ID or verification document (PNG, JPG, or PDF, max 5 MB).</p>
+              {rejected && <p role="status" className="rounded-xl bg-amber-50 p-4">Request declined. You can submit the sample again.</p>}
+              <h2 className="text-2xl font-bold">Review your sample ID</h2>
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-950">
+                <p className="text-xs font-bold uppercase tracking-widest">OMCIF · Fictional ID</p>
+                <p className="mt-6 text-xl font-semibold">Alex Example</p>
+                <p className="font-mono text-sm">SAMPLE-0001</p>
               </div>
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-8 text-center transition hover:border-emerald-600 hover:bg-emerald-50/40">
-                <Upload size={32} className="mb-3 text-emerald-800" />
-                <span className="text-sm font-semibold text-slate-800">{doc ? doc.name : 'Click to select a document'}</span>
-                <span className="mt-1 text-xs text-slate-500">PNG, JPG, or PDF up to 5 MB</span>
-                <input type="file" accept="image/*,.pdf" onChange={handleFileChange} className="sr-only" />
-              </label>
-              {doc && (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-emerald-950">
-                    <FileText size={18} className="text-emerald-700" />
-                    <span className="truncate">{doc.name}</span>
-                  </div>
-                  {doc.type?.startsWith('image/') && (
-                    <img src={doc.dataUrl} alt={doc.name} className="mt-3 max-h-48 rounded-lg border object-contain" />
-                  )}
-                </div>
-              )}
-              <button disabled={busy || !doc} onClick={() => submit(member.id,'pending')} className={primary + ' flex w-full items-center justify-center gap-3'}>
-                Submit for verification <ArrowRight size={18}/>
+              <p className="text-sm text-slate-600">This demo accepts only the sample above. No personal documents are needed.</p>
+              <button disabled={busy} onClick={() => submit(member.id,'pending')} className={primary + ' flex w-full items-center justify-center gap-3'}>
+                {busy ? 'Submitting…' : 'Submit sample for review'} <ArrowRight size={18}/>
               </button>
             </div>
           )}

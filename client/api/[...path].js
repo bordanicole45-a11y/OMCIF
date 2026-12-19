@@ -5,14 +5,10 @@ import { promisify } from 'node:util';
 const derive = promisify(crypto.scrypt);
 const viewerId = 'committee-viewer';
 
-function viewerProfile(db) {
-  const { investments, deductions, distributionsYTD, performanceHistory, summary, riskProfile } =
-    sanitizeMember(db.members[0]);
-  return {
-    id: viewerId, fullName: 'Marie D', role: 'Committee Member',
-    sharedPreview: true, isAdmin: false, review: 'approved',
-    investments, deductions, distributionsYTD, performanceHistory, summary, riskProfile
-  };
+const viewer = {id:viewerId, fullName:'Marie D'};
+async function viewerProfile(db) {
+  const profile = await gate(viewer, sanitizeMember(db.members[0]));
+  return profile.sharedPreview ? {...profile, role:'Committee Member', isAdmin:false} : profile;
 }
 
 const sessions = globalThis.__omcifSessions || (globalThis.__omcifSessions = new Map());
@@ -64,6 +60,7 @@ export default async function handler(req, res) {
   const verifier = process.env.COMMITTEE_VIEWER_HASH || '';
   const bearer = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   const session = sessions.get(bearer);
+  const reviewMembers = verifier ? [...db.members, viewer] : db.members;
   if (session?.id === viewerId) {
     if (req.method === 'POST' && route === 'logout') {
       sessions.delete(bearer);
@@ -73,12 +70,15 @@ export default async function handler(req, res) {
       sessions.delete(bearer);
       return res.status(401).json({ error: 'Session expired.' });
     }
+    if (route === 'reviews' && req.method === 'POST' && req.body?.status === 'pending') {
+      return reviewService(req,res,reviewMembers,viewer);
+    }
     if (req.method === 'GET' && route === 'portfolio') {
-      return res.status(200).json({ member: viewerProfile(db) });
+      return res.status(200).json({ member: await viewerProfile(db) });
     }
     return res.status(403).json({ error: 'Read-only access.' });
   }
-  if (route === 'reviews') return reviewService(req,res,db.members,getMember(req,db));
+  if (route === 'reviews') return reviewService(req,res,reviewMembers,getMember(req,db));
   if (req.method === 'POST' && route === 'login') {
     const { username, password } = req.body || {};
     if (String(username).trim().toLowerCase() === 'marie d' &&
@@ -91,7 +91,7 @@ export default async function handler(req, res) {
       }
       const token = crypto.randomBytes(32).toString('hex');
       sessions.set(token, { id: viewerId, expires: Date.now() + 3600000 });
-      return res.status(200).json({ token, member: viewerProfile(db) });
+      return res.status(200).json({ token, member: await viewerProfile(db) });
     }
     const member = db.members.find((item) => item.username.toLowerCase() === String(username || '').trim().toLowerCase() && item.password === password);
     if (!member) return res.status(401).json({ error: 'Invalid member login credentials.' });

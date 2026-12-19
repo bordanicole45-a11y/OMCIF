@@ -1,7 +1,7 @@
 import {reviewService,gate,sample} from './reviews.js'
 import {randomBytes,scryptSync} from 'node:crypto'
 import assert from 'node:assert/strict'
-const user={id:'sample',fullName:'Example'}
+const user={id:'committee-viewer',fullName:'Example'}
 let cookie='',file
 const storage={get:async()=>file?{stream:file,blob:{etag:'one'}}:null,put:async(path,body)=>{file=body}}
 async function call(body,expected,member=null){
@@ -17,7 +17,10 @@ process.env.BLOB_READ_WRITE_TOKEN='test'
 process.env.REVIEW_ADMIN_HASH=salt.toString('hex')+':'+scryptSync(password,salt,64,{N:32768,maxmem:67108864}).toString('hex')
 await call(null,401,user)
 await call({action:'login',username:'reviewer',password:'incorrect'},401)
+await call({id:user.id,status:'pending',sample,document:{}},400,user)
 await call({id:user.id,status:'pending',sample},200,user)
+const waiting=await gate(user,{summary:{}},storage)
+assert(waiting.verificationOnly && waiting.review==='pending' && !waiting.summary)
 await call({id:user.id,status:'approved'},401,user)
 await call({action:'login',username:'reviewer',password},200)
 for(const status of ['rejected','approved']){

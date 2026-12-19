@@ -53,7 +53,7 @@ export async function reviewService(req,res,members,member,storage={get,put}){
   const user=members.find(m=>m.id===id && id!=='MEM-0001')
   if(!user)return reply(400,{})
   if(sending){
-    if(req.body.sample!==sample)return reply(400,{})
+    if(req.body.sample!==sample || req.body.document!==undefined)return reply(400,{})
     if(rows[id] && rows[id].status!=='rejected')return reply(409,{})
     rows[id]={id,sample,fullName:user.fullName,status,request:randomUUID(),submittedAt:new Date().toISOString()}
   }else{
