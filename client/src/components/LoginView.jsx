@@ -45,7 +45,7 @@ const BACKGROUND_SLIDES = [
 const OMCIF_SLIDES = [
   {
     badge: 'What OMCIF Stands For',
-    title: 'Omniflow Member Community Investment Fund',
+    title: 'OmniFlow Member Capital Investment Fund',
     description:
       'A member-owned investment fund allocating capital across public markets, property, agriculture, and other long-term opportunities.',
     icon: ShieldCheck,
@@ -69,7 +69,7 @@ const OMCIF_SLIDES = [
 const PARTNER_SLIDES = [
   {
     name: 'Taylor Community',
-    sector: 'Real estate example',
+    sector: 'Real estate',
     summary:
       'Residential and community housing illustrate the real estate category in the sample portfolio.',
     focus: 'Residential & Community Real Estate',
@@ -78,7 +78,7 @@ const PARTNER_SLIDES = [
   },
   {
     name: 'Emergency Nutrition Network (ENN)',
-    sector: 'Nutrition research example',
+    sector: 'Nutrition research',
     summary:
       'International organization established in 1996 dedicated to reducing undernutrition globally by strengthening evidence-based nutrition policy, research, and resilient food systems.',
     focus: 'Global Food Systems & Nutrition Research',
@@ -170,10 +170,10 @@ export default function LoginView({ onLogin }) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold tracking-widest uppercase shadow-xs">
               <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-              OMCIF • Omniflow Member Community Investment Fund
+              OMCIF • OmniFlow Member Capital Investment Fund
             </div>
             <span className="text-xs text-slate-500 font-medium bg-white/80 backdrop-blur-sm px-3 py-1 rounded-full border border-slate-200/80">
-              Sector Focus: <strong className="text-slate-700">{BACKGROUND_SLIDES[bgIndex].sector}</strong>
+              Featured Sector <strong className="text-slate-700">{BACKGROUND_SLIDES[bgIndex].sector}</strong>
             </span>
           </div>
 
@@ -235,7 +235,7 @@ export default function LoginView({ onLogin }) {
           <div className="bg-white/85 backdrop-blur-md border border-slate-200/80 rounded-2xl p-6 space-y-3 shadow-md shadow-slate-200/40">
             <div className="flex flex-wrap gap-y-2 items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-                Examples
+                Organization Profiles
               </span>
               <div className="flex items-center gap-1.5">
                 {PARTNER_SLIDES.map((partner, idx) => (

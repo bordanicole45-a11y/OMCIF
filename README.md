@@ -1,4 +1,4 @@
-# OMCIF — Omniflow Member Investment Fund (Project Granny)
+# OMCIF — OmniFlow Member Capital Investment Fund (Project Granny)
 
 The web client is deployed from the `client/` application directory.
 
@@ -17,7 +17,7 @@ The committee governs the pool; the pool owns or allocates to the investments; m
 
 The working brand is **Omniflow**, intended to communicate many sources flowing into one coordinated capital system.
 
-- **`OMIF`** — Omniflow Member Investment Fund *(current recommendation)*
+- **`OMCIF`** — OmniFlow Member Capital Investment Fund *(current name)*
 - **`OMAF`** — Omniflow Multi-Asset Fund *(clearest alternative if multi-asset mandate is explicit)*
 - **`OMF`** — Omniflow Member Fund
 - **`OIC`** — Omniflow Investment Collective
