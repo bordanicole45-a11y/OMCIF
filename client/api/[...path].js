@@ -57,6 +57,9 @@ export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
 
   res.setHeader('Cache-Control','private, no-store');
+  if (req.headers.host === 'admin.omcif.com' && route !== 'reviews') {
+    return res.status(404).json({error:'Review service only.'});
+  }
   const verifier = process.env.COMMITTEE_VIEWER_HASH || '';
   const bearer = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   const session = sessions.get(bearer);

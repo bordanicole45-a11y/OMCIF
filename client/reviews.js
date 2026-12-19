@@ -47,6 +47,14 @@ export async function reviewService(req,res,members,member,storage={get,put}){
     if(!member||member.id==='MEM-0001'||member.id!==req.body.id)return reply(403,{})
   }else if(!valid(req))return reply(401,{})
   const {rows,etag}=await read(storage)
+  if(req.method==='GET' && req.query?.view==='members'){
+    return reply(200,members.filter(m=>m.id!=='MEM-0001').map(({id,fullName})=>{
+      const row=rows[id]
+      return {id,fullName,status:row?.status||'required',
+        ...(row?.sample===sample ? {sample} : {}),
+        ...(row?.status==='pending' ? {request:row.request} : {})}
+    }))
+  }
   if(req.method==='GET')return reply(200,Object.values(rows).filter(x=>x.status==='pending'))
   if(req.method!=='POST')return reply(405,{})
   const {id,status,request}=req.body

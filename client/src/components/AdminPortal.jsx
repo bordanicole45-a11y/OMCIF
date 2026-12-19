@@ -30,10 +30,10 @@ export default function AdminPortal(){
   return <main className="mx-auto max-w-4xl px-4 py-8 sm:py-14">
     <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
       <a href="/"><img className="w-40" src="/omniflow-emerald.png" alt="Omniflow member portal"/></a>
-      {mode==='queue'?<button className="rounded-xl border bg-white px-4 py-3" onClick={()=>request('logout')}>Sign out</button>:<a href="/">Member portal</a>}
+      {mode==='queue' && <button className="rounded-xl border bg-white px-4 py-3" onClick={()=>request('logout')}>Sign out</button>}
     </header>
     <div className="mb-5 rounded-3xl bg-gradient-to-br from-emerald-950 to-slate-950 p-7 text-white sm:p-10">
-      <p className="text-xs font-bold uppercase tracking-widest text-emerald-200">Administration · Portfolio preview</p>
+      <p className="text-xs font-bold uppercase tracking-widest text-emerald-200">OMCIF · Administration</p>
       <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Access requests</h1>
     </div>
     {error && <p role="alert" className="mb-4 text-rose-800">{error}</p>}

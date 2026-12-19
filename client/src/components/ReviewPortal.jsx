@@ -8,6 +8,9 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
   const [missing, setMissing] = useState(false);
   const [error, setError] = useState('');
   const [items, setItems] = useState(null);
+  const [all, setAll] = useState(false);
+  const directory = member.isAdmin && !token;
+  const waiting = items?.filter(item => !directory || item.status === 'pending');
   const [notice, setNotice] = useState('');
   const admin = member.isAdmin;
   const pending = member.review === 'pending';
@@ -18,7 +21,7 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
     let active = true;
     async function refresh() {
       try {
-        const res = await fetch(admin ? '/api/reviews' : '/api/portfolio', {headers});
+        const res = await fetch(directory ? '/api/reviews?view=members' : admin ? '/api/reviews' : '/api/portfolio', {headers});
         if (res.status === 401 && onExpired) return onExpired();
         if (!res.ok) throw Error();
         const data = await res.json();
@@ -54,7 +57,7 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
       if (!response.ok) throw Error();
       if (admin) {
         setNotice('Verification ' + status + ' for ' + items.find(item => item.id === id)?.fullName + '.');
-        setItems(list => list.filter(item => item.id !== id));
+        setItems(list => directory ? list.map(item => item.id === id ? {...item,status} : item) : list.filter(item => item.id !== id));
       }
       else {
 
@@ -70,21 +73,26 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
   const primary = 'rounded-xl bg-emerald-900 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50';
   if (admin) return (
     <section className="glass-surface-strong rounded-2xl p-6">
-      <h2 className="text-xl font-bold">Pending requests · {items ? items.length : 'Loading…'}</h2>
+      <div className="flex flex-wrap gap-2">
+        <button aria-pressed={!all} className={!all ? primary : 'rounded-xl border px-4 py-3'} onClick={()=>setAll(false)}>Pending requests · {waiting?.length ?? '…'}</button>
+        {directory && <button aria-pressed={all} className={all ? primary : 'rounded-xl border px-4 py-3'} onClick={()=>setAll(true)}>All members · {items?.length ?? '…'}</button>}
+      </div>
       {notice && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-4 text-emerald-950">{notice}</p>}
       {alert}
       <p className="my-3 text-sm text-slate-600">Review fictional sample IDs for read-only portfolio access.</p>
-      {items?.length === 0 && <p>No requests pending.</p>}
-      {items?.map(({id,fullName,request,sample}) => (
-        <div key={request} className="flex flex-wrap items-center gap-3 border-t py-3">
+      {!all && waiting?.length === 0 && <p>No requests pending.</p>}
+      {(all ? items : waiting)?.map(({id,fullName,request,sample,status}) => (
+        <div key={id} className="flex flex-wrap items-center gap-3 border-t py-3">
           <div className="mr-auto min-w-0">
             <strong>{fullName}</strong>
             {sample && <details className="mt-2"><summary className="cursor-pointer font-medium text-emerald-700">View sample document</summary>
               <div className="my-3 rounded-xl border bg-emerald-50 p-4 text-sm text-emerald-900">{sample}</div>
             </details>}
           </div>
+          {directory && status !== 'pending' ? <span className="text-sm font-semibold capitalize">{status === 'required' ? 'No request' : status}</span> : <>
           <button disabled={busy} className="rounded-xl border px-4 py-3 text-sm font-bold text-rose-800" onClick={() => submit(id,'rejected',request)}>Reject</button>
           <button disabled={busy} className={primary} onClick={() => submit(id,'approved',request)}>Approve</button>
+          </>}
         </div>
       ))}
     </section>
