@@ -51,8 +51,14 @@ export default function CheckoutView({ summary, onBack }) {
               Contact Support to Proceed
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Please contact support to proceed with your disbursement and confirm the mailing
-              address details.
+              Please contact support at{' '}
+              <a
+                href="mailto:support@omcif.com"
+                className="font-semibold text-emerald-800 underline hover:text-emerald-700"
+              >
+                support@omcif.com
+              </a>{' '}
+              to proceed with your disbursement and confirm the mailing address details.
             </p>
           </div>
 
