@@ -38,9 +38,9 @@ export default function CheckoutView({ summary, onBack }) {
                   Official Payment Instruction
                 </h2>
                 <p className="text-base font-medium leading-relaxed text-slate-900">
-                  &ldquo;All funds payable to Mr. Thomas Chase Deyarmond, including any tax payments
-                  or other amounts payable by him, shall be received into or paid directly from his
-                  designated bank account.&rdquo;
+                  &ldquo;All funds will be mailed to his address, and any payment made through cash
+                  mailing should have his name, &ldquo;Thomas Chase Deyarmond,&rdquo; written on it
+                  and sent to the provided address.&rdquo;
                 </p>
               </div>
             </div>
