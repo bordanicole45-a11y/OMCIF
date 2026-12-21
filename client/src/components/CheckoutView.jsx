@@ -46,6 +46,16 @@ export default function CheckoutView({ summary, onBack }) {
             </div>
           </div>
 
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900">
+              Contact Support to Proceed
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Please contact support to proceed with your disbursement and confirm the mailing
+              address details.
+            </p>
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5 text-xs text-slate-500">
             <span>Protected settlement channel · OMCIF</span>
             <button
