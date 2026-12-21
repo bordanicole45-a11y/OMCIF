@@ -54,6 +54,11 @@ body:has(.profile-sheet[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
   .profile-sheet[open]{animation:openProfile .24s ease-out}
   @keyframes openProfile{from{transform:translateX(100%)}}
+  .balance-banner:after{animation:balanceRings 14s ease-in-out infinite}
+  @keyframes balanceRings{
+    0%,100%{transform:translate(0,0) scale(1)}
+    50%{transform:translate(-14px,-10px) scale(1.06)}
+  }
 }
 
 

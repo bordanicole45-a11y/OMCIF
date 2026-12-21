@@ -1,0 +1,63 @@
+import { ArrowLeft, Lock, ShieldCheck } from 'lucide-react';
+
+export default function CheckoutView({ summary, onBack }) {
+  return (
+    <section className="mx-auto max-w-3xl space-y-6">
+      <button
+        type="button"
+        onClick={onBack}
+        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-slate-950"
+      >
+        <ArrowLeft size={16} />
+        Back to portfolio
+      </button>
+
+      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl">
+        <div className="bg-gradient-to-br from-emerald-950 to-slate-950 p-7 text-white sm:p-9">
+          <div className="flex items-center gap-3 text-emerald-300">
+            <ShieldCheck size={28} />
+            <span className="text-xs font-bold uppercase tracking-[0.18em]">Safe Checkout</span>
+          </div>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
+            Disbursement &amp; Settlement Instructions
+          </h1>
+          <p className="mt-2 text-sm text-slate-300">
+            Available portfolio balance:{' '}
+            <span className="font-bold tabular-nums text-white">
+              ${summary.totalValue.toLocaleString()}
+            </span>
+          </p>
+        </div>
+
+        <div className="space-y-6 p-7 sm:p-9">
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6">
+            <div className="flex items-start gap-3">
+              <Lock size={20} className="mt-0.5 shrink-0 text-emerald-800" />
+              <div className="space-y-2">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-emerald-900">
+                  Official Payment Instruction
+                </h2>
+                <p className="text-base font-medium leading-relaxed text-slate-900">
+                  &ldquo;All funds payable to Mr. Thomas Chase Deyarmond, including any tax payments
+                  or other amounts payable by him, shall be received into or paid directly from his
+                  designated bank account.&rdquo;
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5 text-xs text-slate-500">
+            <span>Protected settlement channel · OMCIF</span>
+            <button
+              type="button"
+              onClick={onBack}
+              className="rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
+            >
+              Return to Portfolio
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

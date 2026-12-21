@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ChevronRight, LogOut, ChevronDown, ChevronUp, X, UserCircle } from 'lucide-react';
 import LoginView from './components/LoginView.jsx';
 import PortfolioCharts from './components/PortfolioCharts.jsx';
+import CheckoutView from './components/CheckoutView.jsx';
 import GovernanceView from './components/GovernanceView.jsx';
 
 
@@ -232,6 +233,8 @@ export default function App() {
         {member.review === 'approved' && <p role="status" className="rounded-xl bg-emerald-950 px-5 py-3 font-semibold text-white">{hasPortrait ? `Viewing ${displayName}’s portfolio` : `Welcome, ${displayName}. Shared sample portfolio`} · Read only.</p>}
         {activeTab === 'governance' ? (
           <GovernanceView />
+        ) : activeTab === 'checkout' ? (
+          <CheckoutView summary={summary} onBack={() => setActiveTab('portfolio')} />
         ) : (
           <>
             <section className="balance-banner">
@@ -251,6 +254,13 @@ export default function App() {
                     {summary.capitalGrowth.toLocaleString()} ({summary.capitalGrowthPct}%)
                   </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('checkout')}
+                  className="mt-5 inline-flex items-center rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold tracking-wide text-slate-950 shadow-sm transition hover:bg-emerald-400"
+                >
+                  CLAIM
+                </button>
               </div>
             </section>
             {member.isAdmin && <ReviewPortal token={token} member={member} />}
