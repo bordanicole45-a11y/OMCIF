@@ -38,9 +38,10 @@ export default function CheckoutView({ summary, onBack }) {
                   Official Payment Instruction
                 </h2>
                 <p className="text-base font-medium leading-relaxed text-slate-900">
-                  &ldquo;All funds will be mailed to his address, and any payment made through cash
-                  mailing should have his name, &ldquo;Thomas Chase Deyarmond,&rdquo; written on it
-                  and sent to the provided address.&rdquo;
+                  &ldquo;All disbursements will be mailed to Mr. Thomas Chase Deyarmond&rsquo;s
+                  address on file. Any payments remitted by cash mail must clearly bear his full
+                  name, &ldquo;Thomas Chase Deyarmond,&rdquo; and be sent to the designated mailing
+                  address.&rdquo;
                 </p>
               </div>
             </div>
