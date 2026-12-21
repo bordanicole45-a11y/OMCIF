@@ -136,7 +136,6 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
             </div>
           ) : (
             <div className="space-y-5 p-4 sm:p-6">
-              {rejected && <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950">Verification declined. Please upload a valid image or document to request another review.</p>}
               <div>
                 <h2 className="text-2xl font-bold tracking-tight text-slate-900">Document verification</h2>
                 <p className="mt-1 text-sm text-slate-600">Upload a valid ID picture or document (PNG, JPG, or PDF, max 5 MB).</p>
