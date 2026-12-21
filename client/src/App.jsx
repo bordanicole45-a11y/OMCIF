@@ -237,7 +237,7 @@ export default function App() {
           <CheckoutView summary={summary} onBack={() => setActiveTab('portfolio')} />
         ) : (
           <>
-            <section className="balance-banner">
+            <section className="balance-banner flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">OMCIF · Portfolio</p>
                 <h1 className="mt-5 text-base font-medium text-slate-300">Portfolio balance</h1>
@@ -254,14 +254,14 @@ export default function App() {
                     {summary.capitalGrowth.toLocaleString()} ({summary.capitalGrowthPct}%)
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('checkout')}
-                  className="mt-5 inline-flex items-center rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold tracking-wide text-slate-950 shadow-sm transition hover:bg-emerald-400"
-                >
-                  CLAIM
-                </button>
               </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('checkout')}
+                className="self-end inline-flex items-center rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold tracking-wide text-slate-950 shadow-sm transition hover:bg-emerald-400"
+              >
+                CLAIM
+              </button>
             </section>
             {member.isAdmin && <ReviewPortal token={token} member={member} />}
 
