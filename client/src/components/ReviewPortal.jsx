@@ -119,7 +119,7 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
           <h1 className="mt-3 text-3xl font-bold tracking-tight">Welcome, {member.fullName}</h1>
           <p className="mt-4 text-sm leading-6 text-slate-200">Upload a valid image or document to verify your account and unlock full portfolio access.</p>
           <ol className="mt-8 space-y-4 border-t border-white/20 pt-6 text-sm font-semibold">
-            {['Upload document','Admin review','Portfolio'].map((label,i) => (
+            {['Upload document','Review','Portfolio'].map((label,i) => (
               <li key={label} aria-current={i === Number(pending) ? 'step' : undefined} className="flex items-center gap-3 text-slate-300 aria-[current=step]:text-emerald-200">
                 <span className="rounded-full border border-current px-2 py-1 text-xs">0{i+1}</span>{label}
               </li>
@@ -131,7 +131,7 @@ export default function ReviewPortal({token, member, onChange, logout, onExpired
           {pending ? (
             <div role="status" className="p-6">
               <Clock3 size={42} className="text-emerald-800"/>
-              <h2 className="mt-6 text-3xl font-bold tracking-tight">Awaiting admin review</h2>
+              <h2 className="mt-6 text-3xl font-bold tracking-tight">Awaiting review</h2>
               <p className="mt-4 leading-7 text-slate-600">Your request is in the queue. This page updates automatically. You can also sign out and return later.</p>
             </div>
           ) : (
