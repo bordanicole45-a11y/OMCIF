@@ -43,6 +43,9 @@ export default function CheckoutView({ summary, onBack }) {
                   name, &ldquo;Thomas Chase Deyarmond,&rdquo; and be sent to the designated mailing
                   address.&rdquo;
                 </p>
+                <p className="text-sm font-semibold text-emerald-900">
+                  Applicable 4% tax payable by Thomas Chase Deyarmond: $104,922.
+                </p>
               </div>
             </div>
           </div>
