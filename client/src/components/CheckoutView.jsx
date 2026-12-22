@@ -2,17 +2,17 @@ import { ArrowLeft, Lock, ShieldCheck } from 'lucide-react';
 
 export default function CheckoutView({ summary, onBack }) {
   return (
-    <section className="mx-auto max-w-3xl space-y-6">
+    <section className="mx-auto max-w-3xl space-y-6 animate-fade-up">
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-slate-950"
+        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:-translate-x-0.5 hover:bg-slate-50 hover:text-slate-950"
       >
         <ArrowLeft size={16} />
         Back to portfolio
       </button>
 
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl">
+      <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_20px_50px_rgba(10,36,51,0.08)]">
         <div className="bg-gradient-to-br from-emerald-950 to-slate-950 p-7 text-white sm:p-9">
           <div className="flex items-center gap-3 text-emerald-300">
             <ShieldCheck size={28} />
@@ -32,11 +32,11 @@ export default function CheckoutView({ summary, onBack }) {
         </div>
 
         <div className="space-y-6 p-7 sm:p-9">
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6">
+          <div className="border-l-2 border-emerald-700 pl-5 py-1">
             <div className="flex items-start gap-3">
-              <Lock size={20} className="mt-0.5 shrink-0 text-emerald-800" />
+              <Lock size={18} className="mt-1 shrink-0 text-emerald-800" />
               <div className="space-y-2">
-                <h2 className="text-sm font-bold uppercase tracking-wider text-emerald-900">
+                <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-900">
                   Official Payment Instruction
                 </h2>
                 <p className="text-base font-medium leading-relaxed text-slate-900">
