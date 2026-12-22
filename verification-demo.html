@@ -45,7 +45,7 @@ input.onchange=async()=>{
   try{valid=file?.size===sample.length && file.name.toLowerCase().endsWith('.txt') && await file.text()===sample}catch{}
   if(file!==input.files[0])return
   statusLine.className=valid?'':'error'
-  statusLine.textContent=valid?'Sample ID ready for review.':'Choose the fictional sample downloaded above.'
+  statusLine.textContent=valid?'Welcome Thomas Chase Deyarmond':'Choose the fictional sample downloaded above.'
   if(valid){done.disabled=false;notify('sample-complete')}
   else input.value=''
 }
