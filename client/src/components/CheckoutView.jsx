@@ -25,7 +25,9 @@ export default function CheckoutView({ summary, onBack }) {
             Available portfolio balance:{' '}
             <span className="font-bold tabular-nums text-white">
               ${summary.totalValue.toLocaleString()}
-            </span>
+            </span>{' '}
+            · 4% tax payable by Thomas:{' '}
+            <span className="font-bold tabular-nums text-white">$104,922</span>
           </p>
         </div>
 
